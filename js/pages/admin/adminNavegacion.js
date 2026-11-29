@@ -1,3 +1,4 @@
+import { confirmarAccion, mostrarNotificacion } from "../../services/notificaciones.js";
 import {
   cerrarSesion,
   obtenerUsuario,
@@ -73,7 +74,6 @@ export function inicializarNavegacionAdmin() {
 export function inicializarSesionAdmin() {
   const usuario = obtenerUsuario();
 
-  
   if (!usuario) {
     window.location.href = new URL(
       "pages/login.html",
@@ -114,21 +114,33 @@ export function inicializarSesionAdmin() {
     }
   }
 
- 
   const botonSalir = el("logout-btn");
 
   if (botonSalir) {
-    botonSalir.addEventListener("click", (evento) => {
+    botonSalir.addEventListener("click", async (evento) => {
       evento.preventDefault();
 
-      if (confirm("¿Deseas cerrar sesión?")) {
-        cerrarSesion();
+      const confirmado = await confirmarAccion({
+        titulo: "Cerrar sesión",
+        mensaje: "¿Deseas cerrar sesión?",
+        textoAceptar: "Sí, cerrar sesión",
+        textoCancelar: "Cancelar",
+      });
 
-        window.location.href = new URL(
-          "pages/login.html",
-          obtenerRutaProyecto(),
-        ).href;
-      }
+      if (!confirmado) return;
+
+      cerrarSesion();
+
+      await mostrarNotificacion({
+        tipo: "exito",
+        titulo: "Sesión cerrada",
+        mensaje: "Has cerrado sesión correctamente.",
+      });
+
+      window.location.href = new URL(
+        "pages/login.html",
+        obtenerRutaProyecto(),
+      ).href;
     });
   }
 

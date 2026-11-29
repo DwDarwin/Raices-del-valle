@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil | Raíces del Valle</title>
+    <meta name="description" content="Administra tus datos personales y la seguridad de tu cuenta en Raíces del Valle.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/base/styles.css">
+    <link rel="stylesheet" href="../css/layout/header.css">
+    <link rel="stylesheet" href="../css/layout/footer.css">
+    <link rel="stylesheet" href="../css/components/notificaciones.css">
+    <link rel="stylesheet" href="../css/components/perfil-menu.css">
+    <link rel="stylesheet" href="../css/pages/perfil.css">
+
+    <script type="module" src="../js/app.js"></script>
+    <script type="module" src="../js/pages/perfil.js"></script>
+</head>
+
+<body>
+    <header id="header-container"></header>
+
+    <main class="perfil-page">
+        <div class="perfil-container">
+            <div class="perfil-encabezado">
+                <span class="subtitle">CUENTA CAMPESINA Y CONSUMIDOR</span>
+                <h1 class="title">Mi perfil</h1>
+                <p class="perfil-descripcion">Consulta y actualiza tu información personal o cambia tu contraseña de acceso.</p>
+            </div>
+
+            <div class="perfil-layout">
+                <!-- Tarjeta lateral con resumen del usuario -->
+                <aside class="perfil-resumen-card">
+                    <div class="perfil-avatar-grande" id="perfilAvatarGrande">US</div>
+                    <h2 class="perfil-resumen-nombre" id="perfilResumenNombre">Cargando...</h2>
+                    <p class="perfil-resumen-correo" id="perfilResumenCorreo">—</p>
+                    <span class="perfil-rol-badge" id="perfilRolBadge">Cliente</span>
+
+                    <nav class="perfil-tabs" aria-label="Secciones de cuenta">
+                        <button type="button" class="perfil-tab-btn activo" data-tab="datos">
+                            <i class="bx bx-user" aria-hidden="true"></i>
+                            <span>Información personal</span>
+                        </button>
+                        <button type="button" class="perfil-tab-btn" data-tab="seguridad">
+                            <i class="bx bx-lock-alt" aria-hidden="true"></i>
+                            <span>Cambiar contraseña</span>
+                        </button>
+                    </nav>
+                </aside>
+
+                <!-- Panel principal -->
+                <section class="perfil-contenido">
+                    <!-- Sección 1: Ver / Editar Perfil -->
+                    <article class="perfil-panel activo" id="panel-datos">
+                        <div class="perfil-panel-header">
+                            <h2>Información personal</h2>
+                            <p>Mantén tus datos al día para tus pedidos y entregas directas desde la finca.</p>
+                        </div>
+
+                        <form id="formDatosPerfil" class="perfil-form" novalidate>
+                            <div class="perfil-grid-campos">
+                                <div class="campo-grupo">
+                                    <label for="perfilNombre">Nombre completo</label>
+                                    <input type="text" id="perfilNombre" name="nombre" required placeholder="Tu nombre completo">
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="perfilCorreo">Correo electrónico</label>
+                                    <input type="email" id="perfilCorreo" name="correo" required placeholder="correo@ejemplo.com">
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="perfilTelefono">Teléfono / WhatsApp</label>
+                                    <input type="tel" id="perfilTelefono" name="telefono" placeholder="Ej. 300 123 4567">
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="perfilCiudad">Ciudad o municipio</label>
+                                    <input type="text" id="perfilCiudad" name="ciudad" placeholder="Ej. Sibundoy, Putumayo">
+                                </div>
+
+                                <div class="campo-grupo campo-completo">
+                                    <label for="perfilDireccion">Dirección de entrega</label>
+                                    <input type="text" id="perfilDireccion" name="direccion" placeholder="Barrio, calle, número o referencia">
+                                </div>
+                            </div>
+
+                            <div class="perfil-acciones">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bx bx-save" aria-hidden="true"></i>
+                                    <span>Guardar cambios</span>
+                                </button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <!-- Sección 2: Cambiar Contraseña -->
+                    <article class="perfil-panel" id="panel-seguridad">
+                        <div class="perfil-panel-header">
+                            <h2>Cambiar contraseña</h2>
+                            <p>Usa una contraseña segura de al menos 8 caracteres que no utilices en otros sitios.</p>
+                        </div>
+
+                        <form id="formCambiarContrasena" class="perfil-form" novalidate>
+                            <div class="perfil-grid-campos una-columna">
+                                <div class="campo-grupo">
+                                    <label for="contrasenaActual">Contraseña actual</label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="contrasenaActual" name="contrasenaActual" required placeholder="Ingresa tu contraseña actual">
+                                        <button type="button" class="toggle-pass-btn" data-target="contrasenaActual" aria-label="Mostrar u ocultar contraseña">
+                                            <i class="bx bx-show"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="contrasenaNueva">Nueva contraseña</label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="contrasenaNueva" name="contrasenaNueva" required minlength="8" placeholder="Mínimo 8 caracteres">
+                                        <button type="button" class="toggle-pass-btn" data-target="contrasenaNueva" aria-label="Mostrar u ocultar contraseña">
+                                            <i class="bx bx-show"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="contrasenaConfirmar">Confirmar nueva contraseña</label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="contrasenaConfirmar" name="contrasenaConfirmar" required minlength="8" placeholder="Repite la nueva contraseña">
+                                        <button type="button" class="toggle-pass-btn" data-target="contrasenaConfirmar" aria-label="Mostrar u ocultar contraseña">
+                                            <i class="bx bx-show"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="perfil-acciones">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bx bx-lock-alt" aria-hidden="true"></i>
+                                    <span>Actualizar contraseña</span>
+                                </button>
+                            </div>
+                        </form>
+                    </article>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer id="footer-container"></footer>
+    <div id="notificaciones-container"></div>
+</body>
+
+</html>
