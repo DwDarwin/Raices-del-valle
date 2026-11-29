@@ -56,6 +56,12 @@ async function construirMenuPerfil(usuarioActivo, iniciales) {
     contenedorTemporal.innerHTML = html.trim();
 
     const menu = contenedorTemporal.firstElementChild;
+    // Mostrar panel unicamente para administrador
+    const opcionAdmin = menu.querySelector('[data-accion="ir-admin"]');
+
+    if (usuarioActivo.rol === "ADMIN") {
+        opcionAdmin.hidden = false;
+    }
     const correo = usuarioActivo.correo || usuarioActivo.email || "";
 
     menu.querySelector("[data-perfil-iniciales]").textContent = iniciales;
@@ -135,6 +141,13 @@ async function inicializarSesion() {
 
             if (accion === "cambiar-contrasena") {
                 window.location.href = `${urlBasePerfil}?tab=seguridad`;
+                return;
+            }
+            if (accion === "ir-admin") {
+                window.location.href = new URL(
+                    "../../pages/admin.html",
+                    import.meta.url
+                ).href;
                 return;
             }
 

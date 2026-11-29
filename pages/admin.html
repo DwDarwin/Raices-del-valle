@@ -30,7 +30,8 @@
 
       <p class="sidebar__label">Administración</p>
       <nav class="nav" id="admin-nav" aria-label="Secciones de administración">
-        <a href="#inventario" data-seccion="inventario" data-titulo="Inventario" id="nav-link-inventario" class="is-active">
+        <a href="#inventario" data-seccion="inventario" data-titulo="Inventario" id="nav-link-inventario"
+          class="is-active">
           Inventario <span class="badge" id="nav-count">0</span>
         </a>
         <a href="#pedidos" data-seccion="pedidos" data-titulo="Pedidos" id="nav-link-pedidos">
@@ -53,7 +54,8 @@
 
       <main class="content" id="admin-views-container">
         <!-- VISTA 1: INVENTARIO DE PRODUCTOS -->
-        <section class="admin-view" id="vista-inventario" data-vista="inventario" aria-labelledby="titulo-vista-inventario">
+        <section class="admin-view" id="vista-inventario" data-vista="inventario"
+          aria-labelledby="titulo-vista-inventario">
           <div class="page-head">
             <div>
               <p class="eyebrow">Catálogo campesino</p>
@@ -70,7 +72,8 @@
             </div>
 
             <div class="filters">
-              <input id="q-productos" type="search" placeholder="Buscar por nombre de producto o productor…" aria-label="Buscar productos">
+              <input id="q-productos" type="search" placeholder="Buscar por nombre de producto o productor…"
+                aria-label="Buscar productos">
               <select id="filtro-categoria" aria-label="Filtrar por categoría"></select>
               <select id="filtro-estado-producto" aria-label="Filtrar por estado">
                 <option value="">Todos los estados</option>
@@ -99,7 +102,8 @@
         </section>
 
         <!-- VISTA 2: GESTIÓN DE PEDIDOS -->
-        <section class="admin-view" id="vista-pedidos" data-vista="pedidos" aria-labelledby="titulo-vista-pedidos" hidden>
+        <section class="admin-view" id="vista-pedidos" data-vista="pedidos" aria-labelledby="titulo-vista-pedidos"
+          hidden>
           <div class="page-head">
             <div>
               <p class="eyebrow">Ventas del mercado</p>
@@ -115,7 +119,8 @@
             </div>
 
             <div class="filters">
-              <input id="q-pedidos" type="search" placeholder="Buscar por código (RDV-…), cliente o producto…" aria-label="Buscar pedidos">
+              <input id="q-pedidos" type="search" placeholder="Buscar por código (RDV-…), cliente o producto…"
+                aria-label="Buscar pedidos">
               <select id="f-ped-estado" aria-label="Filtrar por estado del pedido"></select>
               <select id="f-ped-descuento" aria-label="Filtrar por beneficio">
                 <option value="">Todos los pedidos</option>
@@ -161,8 +166,8 @@
           <div class="photo__preview" id="photo-preview">Sin foto</div>
           <div>
             <strong>Fotografía del producto</strong>
-            <p>Usa una imagen clara y bien iluminada. Se reduce sola al guardarla.</p>
-            <input type="file" id="f-imagen" name="imagen" accept="image/*">
+            <p>Usa una Url para colocar una imagen al producto.</p>
+            <input type="url" id="f-imagen" name="imagen" placeholder="https://ejemplo.com/imagen.jpg">
             <p class="error" id="err-imagen"></p>
           </div>
         </div>
@@ -180,7 +185,8 @@
           </div>
           <div class="field">
             <label for="f-productor">Productor *</label>
-            <input id="f-productor" name="productor" type="text" placeholder="Nombre de la finca o familia productora" maxlength="120">
+            <input id="f-productor" name="productor" type="text" placeholder="Nombre de la finca o familia productora"
+              maxlength="120">
             <p class="error" id="err-productor"></p>
           </div>
         </div>
@@ -215,8 +221,8 @@
 
         <div class="field">
           <label for="f-descripcion">Descripción</label>
-          <textarea id="f-descripcion" name="descripcion" rows="4" placeholder="Cuenta el origen y las cualidades del producto…"
-            maxlength="400"></textarea>
+          <textarea id="f-descripcion" name="descripcion" rows="4"
+            placeholder="Cuenta el origen y las cualidades del producto…" maxlength="400"></textarea>
         </div>
       </div>
 
@@ -300,21 +306,21 @@
   <script type="module" src="../js/pages/admin/admin.js"></script>
   <div id="notificaciones-container">
     <div id="notificaciones-container">
-    <dialog class="modal-notificacion" id="modalNotificacion">
-      <div class="modal-facturacion-contenido">
-        <div class="modal-icono" id="notificacionIcono">
-          <i class="bx bx-info-circle" aria-hidden="true"></i>
+      <dialog class="modal-notificacion" id="modalNotificacion">
+        <div class="modal-facturacion-contenido">
+          <div class="modal-icono" id="notificacionIcono">
+            <i class="bx bx-info-circle" aria-hidden="true"></i>
+          </div>
+          <span class="orden-etiqueta" id="notificacionEtiqueta">INFORMACIÓN</span>
+          <h2 id="notificacionTitulo">Notificación</h2>
+          <p class="modal-descripcion" id="notificacionMensaje"></p>
+          <div class="notificacion-acciones">
+            <button type="button" id="notificacionCancelar">Cancelar</button>
+            <button type="button" class="canasta-boton" id="notificacionAceptar">Aceptar</button>
+          </div>
         </div>
-        <span class="orden-etiqueta" id="notificacionEtiqueta">INFORMACIÓN</span>
-        <h2 id="notificacionTitulo">Notificación</h2>
-        <p class="modal-descripcion" id="notificacionMensaje"></p>
-        <div class="notificacion-acciones">
-          <button type="button" id="notificacionCancelar">Cancelar</button>
-          <button type="button" class="canasta-boton" id="notificacionAceptar">Aceptar</button>
-        </div>
-      </div>
-    </dialog>
-  </div>
+      </dialog>
+    </div>
   </div>
 </body>
 

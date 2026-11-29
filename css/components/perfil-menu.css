@@ -118,6 +118,10 @@
     flex-shrink: 0;
 }
 
+.perfil-dropdown-item[hidden] {
+    display: none !important;
+}
+
 .perfil-dropdown-item:hover {
     background-color: rgba(16, 46, 34, 0.06);
 }

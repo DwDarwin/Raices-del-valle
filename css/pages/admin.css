@@ -503,6 +503,9 @@ td strong {
 }
 
 .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   white-space: nowrap;
 }
 .actions button {
@@ -613,6 +616,24 @@ td strong {
 }
 .photo .error {
   margin: 6px 0 0;
+  color: #a8402a;
+}
+.photo .error {
+  margin: 6px 0 0;
+  color: #a8402a;
+}
+
+.photo > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.photo > div:last-child input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
 }
 
 .field {
@@ -633,13 +654,15 @@ td strong {
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
-.error {
-  font-size: 0.82rem;
-  color: #a8402a;
-}
+
 .error:empty {
   display: none;
 }
+.error {
+  font-size: 0.82rem;
+  color: #a8402a !important;
+}
+
 
 @media (max-width: 800px) {
   .app {

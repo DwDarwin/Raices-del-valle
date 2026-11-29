@@ -51,6 +51,7 @@ function inicializarCanasta() {
 
   const ordenNumero = document.getElementById("ordenNumero");
   const ordenFecha = document.getElementById("ordenFecha");
+  const ordenCliente = document.getElementById("ordenCliente");
   const ordenListaProductos = document.getElementById("ordenListaProductos");
   const ordenSubtotal = document.getElementById("ordenSubtotal");
   const ordenFilaDescuento = document.getElementById("ordenFilaDescuento");
@@ -65,13 +66,14 @@ function inicializarCanasta() {
   const modalSesion = document.getElementById("modalSesionRequerida");
   const botonIrALogin = document.getElementById("irALogin");
   const botonCerrarModalSesion = document.getElementById("cerrarModalSesion");
+  const botonCerrarModalFacturacion = document.getElementById("cerrarModalFacturacion");
 
   if (!lista || !estadoVacio) return;
 
   let carrito = obtenerCarrito();
   let descuentoAplicado = 0;
 
-  
+
   async function registrarPedido(usuario, token) {
     const totales = calcularTotales(carrito, descuentoAplicado);
 
@@ -248,7 +250,7 @@ function inicializarCanasta() {
   }
 
 
-  function renderizarDetallePedido(pedidoResponse) {
+  function renderizarDetallePedido(pedidoResponse, usuario) {
     if (ordenNumero) {
       ordenNumero.textContent = pedidoResponse.codigoPedido;
     }
@@ -257,6 +259,9 @@ function inicializarCanasta() {
       ordenFecha.textContent = formatearFechaPedido(
         new Date(pedidoResponse.fechaPedido)
       );
+    }
+    if (ordenCliente) {
+      ordenCliente.textContent = usuario?.nombre || "Cliente";
     }
 
     if (ordenListaProductos) {
@@ -316,6 +321,10 @@ function inicializarCanasta() {
       );
     }
   }
+
+  botonCerrarModalFacturacion?.addEventListener("click", () => {
+    window.location.href = "../index.html";
+  });
 
 
   function sincronizarDesdeAlmacenamiento() {
@@ -380,7 +389,7 @@ function inicializarCanasta() {
         sesion.token
       );
 
-      renderizarDetallePedido(pedidoResponse);
+      renderizarDetallePedido(pedidoResponse, sesion.usuario);
 
       eliminarCarrito();
       carrito = [];
@@ -433,14 +442,14 @@ function inicializarCanasta() {
 
   botonIrALogin.addEventListener("click", () => {
     const urlLogin = new URL(
-        "login.html",
-        window.location.href
+      "login.html",
+      window.location.href
     );
 
     urlLogin.searchParams.set("redirect", "canasta.html");
 
     window.location.href = urlLogin.href;
-});
+  });
 
   botonAplicarDescuento.addEventListener("click", () => {
     const codigoIngresado = codigoDescuento.value.trim().toUpperCase();

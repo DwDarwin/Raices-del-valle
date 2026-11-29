@@ -1,11 +1,12 @@
 // reemplazar por URL del backend desplegado
 
 
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL = "https://raices-del-valle-api.onrender.com";
 
 export const API_URL = `${API_BASE_URL}/api`;
 
 export const API_ENDPOINTS = {
+    usuarios: `${API_URL}/usuarios`,
     productos: `${API_URL}/productos`,
     pedidos: `${API_URL}/pedidos`,
     login: `${API_BASE_URL}/auth/login`,
