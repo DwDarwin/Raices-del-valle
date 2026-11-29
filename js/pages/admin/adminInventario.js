@@ -11,7 +11,10 @@ import {
   limpiarTexto,
   simplificar,
 } from "./adminDomUtils.js";
-import { mostrarNotificacion } from "../../services/notificaciones.js";
+import {
+  mostrarNotificacion,
+  confirmarAccion,
+} from "../../services/notificaciones.js";
 
 async function cargarModalNotificaciones() {
   const contenedor = document.getElementById("notificaciones-container");
@@ -332,15 +335,29 @@ function llenarSelectsCategorias() {
   }
 }
 
-function mostrarFoto(ruta) {
-  imagenActual = ruta || "";
-  const rutaVistaPrevia = ruta ? obtenerRutaImagenDesdeRaiz(ruta) : "";
+function mostrarFoto(url) {
+  imagenActual = url || "";
+
   const contenedorPreview = el("photo-preview");
   if (!contenedorPreview) return;
 
-  contenedorPreview.innerHTML = rutaVistaPrevia
-    ? `<img src="${limpiarTexto(rutaVistaPrevia)}" alt="Vista previa">`
-    : "Sin foto";
+  contenedorPreview.innerHTML = "";
+
+  if (!imagenActual) {
+    contenedorPreview.textContent = "Sin foto";
+    return;
+  }
+
+  const img = document.createElement("img");
+  img.src = imagenActual;
+  img.alt = "Vista previa del producto";
+
+  img.onerror = () => {
+    contenedorPreview.textContent = "No se pudo cargar la imagen";
+    imagenActual = "";
+  };
+
+  contenedorPreview.appendChild(img);
 }
 
 function limpiarErroresFormulario() {
@@ -371,7 +388,7 @@ function abrirFormularioProducto(producto) {
   el("f-stock").value = producto ? producto.stock : 0;
   el("f-estado").value = producto ? producto.estado : "borrador";
   el("f-descripcion").value = producto ? producto.descripcion || "" : "";
-  el("f-imagen").value = "";
+  el("f-imagen").value = producto ? producto.imagen || "" : "";
   mostrarFoto(producto ? producto.imagen : "");
 
   el("modal-producto")?.showModal();
@@ -382,38 +399,29 @@ function cerrarFormularioProducto() {
 }
 
 function procesarCambioFotografia() {
-  const archivo = el("f-imagen")?.files[0];
-  el("err-imagen").textContent = "";
-  if (!archivo) return;
+  const url = el("f-imagen").value.trim();
+  const errorImagen = el("err-imagen");
 
-  if (!archivo.type.startsWith("image/")) {
-    el("err-imagen").textContent = "Selecciona un archivo de imagen.";
+  errorImagen.textContent = "";
+
+  if (!url) {
+    mostrarFoto("");
+    errorImagen.textContent = "Debes colocar una URL con una imagen.";
     return;
   }
 
-  const lector = new FileReader();
-  lector.onload = () => {
-    const imagen = new Image();
-    imagen.onload = () => {
-      const escala = Math.min(1, 900 / Math.max(imagen.width, imagen.height));
-      const lienzo = document.createElement("canvas");
-      lienzo.width = Math.round(imagen.width * escala);
-      lienzo.height = Math.round(imagen.height * escala);
+  try {
+    const urlValidada = new URL(url);
 
-      const ctx = lienzo.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-      ctx.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+    if (!["http:", "https:"].includes(urlValidada.protocol)) {
+      throw new Error();
+    }
 
-      mostrarFoto(lienzo.toDataURL("image/jpeg", 0.82));
-    };
-    imagen.onerror = () => {
-      el("err-imagen").textContent =
-        "No se pudo leer la imagen. Prueba con otra.";
-    };
-    imagen.src = lector.result;
-  };
-  lector.readAsDataURL(archivo);
+    mostrarFoto(url);
+  } catch {
+    mostrarFoto("");
+    errorImagen.textContent = "Debes colocar una URL válida con una imagen.";
+  }
 }
 
 function construirProductoDTO() {
@@ -430,32 +438,80 @@ function construirProductoDTO() {
   };
 }
 
+
 function validarProductoDTO(productoDTO) {
   let esValido = true;
 
   if (productoDTO.nombre === "") {
-    el("err-nombre").textContent = "Escribe el nombre del producto.";
+    el("err-nombre").textContent =
+      "Escribe el nombre del producto.";
     esValido = false;
   }
+
   if (productoDTO.productor === "") {
-    el("err-productor").textContent = "Escribe el nombre del productor.";
+    el("err-productor").textContent =
+      "Escribe el nombre del productor.";
     esValido = false;
   }
-  if (Number.isNaN(productoDTO.precio) || productoDTO.precio < 0) {
-    el("err-precio").textContent = "Ingresa un precio válido.";
-    esValido = false;
-  }
+
+  // Validar precio
   if (
-    Number.isNaN(productoDTO.stock) ||
-    productoDTO.stock < 0 ||
-    productoDTO.stock % 1 !== 0
+    !Number.isFinite(productoDTO.precio) ||
+    productoDTO.precio < 0
   ) {
-    el("err-stock").textContent = "Ingresa un número entero.";
+    el("err-precio").textContent =
+      "El precio no puede ser negativo.";
     esValido = false;
+  }
+
+  // Validar stock
+  if (
+    !Number.isFinite(productoDTO.stock) ||
+    productoDTO.stock < 0 ||
+    !Number.isInteger(productoDTO.stock)
+  ) {
+    el("err-stock").textContent =
+      "El stock no puede ser negativo y debe ser un número entero.";
+    esValido = false;
+  }
+
+  // Un producto publicado debe tener precio y stock mayores que cero
+  if (productoDTO.estado === "publicado") {
+    if (productoDTO.precio === 0) {
+      el("err-precio").textContent =
+        "Un producto publicado debe tener un precio mayor que cero.";
+      esValido = false;
+    }
+
+    if (productoDTO.stock === 0) {
+      el("err-stock").textContent =
+        "No puedes publicar un producto sin existencias.";
+      esValido = false;
+    }
+  }
+
+  // Validar URL de imagen
+  if (!productoDTO.imagen.trim()) {
+    el("err-imagen").textContent =
+      "Debes colocar una URL con una imagen.";
+    esValido = false;
+  } else {
+    try {
+      const url = new URL(productoDTO.imagen);
+
+      if (!["http:", "https:"].includes(url.protocol)) {
+        throw new Error();
+      }
+    } catch {
+      el("err-imagen").textContent =
+        "Debes ingresar una URL válida para la imagen.";
+      esValido = false;
+    }
   }
 
   return esValido;
 }
+
 
 async function guardarProductoDesdeFormulario(evento) {
   evento.preventDefault();
@@ -479,13 +535,19 @@ async function guardarProductoDesdeFormulario(evento) {
     cerrarFormularioProducto();
     await cargarProductosInventario();
 
-    if (esNuevoProducto) {
-      await cargarModalNotificaciones();
+    await cargarModalNotificaciones();
 
+    if (esNuevoProducto) {
       await mostrarNotificacion({
         tipo: "exito",
         titulo: "¡Producto creado exitosamente!",
         mensaje: "El producto ya está disponible en tu inventario."
+      });
+    } else {
+      await mostrarNotificacion({
+        tipo: "exito",
+        titulo: "¡Producto actualizado!",
+        mensaje: `Los cambios del producto "${productoDTO.nombre}" se guardaron correctamente.`
       });
     }
   } catch (error) {
@@ -497,6 +559,7 @@ async function guardarProductoDesdeFormulario(evento) {
   }
 }
 
+
 async function manejarAccionFilaProducto(evento) {
   const boton = evento.target.closest("button[data-accion]");
   if (!boton) return;
@@ -505,6 +568,7 @@ async function manejarAccionFilaProducto(evento) {
   const producto = listaProductos.find(
     (item) => String(item.id) === String(id),
   );
+
   if (!producto) return;
 
   if (boton.dataset.accion === "editar") {
@@ -513,23 +577,37 @@ async function manejarAccionFilaProducto(evento) {
   }
 
   if (boton.dataset.accion === "eliminar") {
-    if (
-      !confirm(
-        `¿Eliminar "${producto.nombre}"? Dejará de aparecer en el mercado.`,
-      )
-    ) {
-      return;
-    }
+    const confirmado = await confirmarAccion({
+      titulo: "¿Eliminar producto?",
+      mensaje: `¿Estás seguro de que deseas eliminar "${producto.nombre}"? Dejará de aparecer en el mercado.`,
+      textoAceptar: "Eliminar",
+      textoCancelar: "Cancelar",
+    });
+
+    if (!confirmado) return;
 
     try {
       await eliminarProductoApi(producto.id);
       await cargarProductosInventario();
+
+      await mostrarNotificacion({
+        tipo: "exito",
+        titulo: "Producto eliminado",
+        mensaje: `El producto "${producto.nombre}" fue eliminado correctamente.`,
+      });
+
     } catch (error) {
       console.error("Error al eliminar producto:", error);
-      alert(error.message || "No fue posible eliminar el producto.");
+
+      await mostrarNotificacion({
+        tipo: "error",
+        titulo: "No se pudo eliminar",
+        mensaje: error.message || "No fue posible eliminar el producto.",
+      });
     }
   }
 }
+
 
 export function inicializarModuloInventario() {
   llenarSelectsCategorias();
@@ -538,7 +616,7 @@ export function inicializarModuloInventario() {
     "submit",
     guardarProductoDesdeFormulario,
   );
-  el("f-imagen")?.addEventListener("change", procesarCambioFotografia);
+  el("f-imagen")?.addEventListener("input", procesarCambioFotografia);
   el("new-btn")?.addEventListener("click", () => abrirFormularioProducto(null));
   el("modal-close")?.addEventListener("click", cerrarFormularioProducto);
   el("cancel-btn")?.addEventListener("click", cerrarFormularioProducto);

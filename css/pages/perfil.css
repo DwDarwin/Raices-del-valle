@@ -31,6 +31,16 @@
     gap: 28px;
     align-items: start;
 }
+.mensaje-correo {
+    display: block;
+    margin-top: 6px;
+    color: #dc2626;
+    font-size: 0.8rem;
+}
+
+.mensaje-correo.oculto {
+    display: none;
+}
 
 /* Tarjeta lateral */
 .perfil-resumen-card {

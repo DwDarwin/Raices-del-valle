@@ -1,13 +1,28 @@
-import { obtenerUsuario } from "../services/auth.js";
+import {
+    obtenerUsuario,
+    obtenerToken,
+    guardarSesion,
+    cerrarSesion
+} from "../services/auth.js";
+
+import {
+    apiRequest,
+    API_ENDPOINTS
+} from "../services/api.js";
+
 import { mostrarNotificacion } from "../services/notificaciones.js";
 
 function obtenerIniciales(nombre = "") {
     const partes = nombre.trim().split(/\s+/);
+
     if (!partes[0]) return "US";
+
     let iniciales = partes[0].charAt(0).toUpperCase();
+
     if (partes.length > 1) {
         iniciales += partes[1].charAt(0).toUpperCase();
     }
+
     return iniciales;
 }
 
@@ -22,40 +37,98 @@ function activarTab(nombreTab) {
 }
 
 function cargarDatosEnVista(usuario) {
-    const correo = usuario.correo || usuario.email || "";
+    const correo = usuario.correo || "";
 
-    document.getElementById("perfilAvatarGrande").textContent = obtenerIniciales(usuario.nombre);
-    document.getElementById("perfilResumenNombre").textContent = usuario.nombre || "Usuario";
-    document.getElementById("perfilResumenCorreo").textContent = correo || "Sin correo registrado";
-    document.getElementById("perfilRolBadge").textContent = usuario.rol || "Cliente";
+    document.getElementById("perfilAvatarGrande").textContent =
+        obtenerIniciales(usuario.nombre);
 
-    document.getElementById("perfilNombre").value = usuario.nombre || "";
+    document.getElementById("perfilResumenNombre").textContent =
+        usuario.nombre || "Usuario";
+
+    document.getElementById("perfilResumenCorreo").textContent =
+        correo || "Sin correo registrado";
+
+    document.getElementById("perfilRolBadge").textContent =
+        usuario.rol || "Cliente";
+
+    document.getElementById("perfilNombre").value =
+        usuario.nombre || "";
+
     document.getElementById("perfilCorreo").value = correo;
-    document.getElementById("perfilTelefono").value = usuario.telefono || "";
-    document.getElementById("perfilCiudad").value = usuario.ciudad || "";
-    document.getElementById("perfilDireccion").value = usuario.direccion || "";
+
+    document.getElementById("perfilTelefono").value =
+        usuario.telefono || "";
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const usuarioActivo = obtenerUsuario();
 
-    if (!usuarioActivo) {
+    let usuarioActivo = obtenerUsuario();
+    const token = obtenerToken();
+
+    if (!usuarioActivo || !token) {
         window.location.href = "./login.html";
         return;
     }
 
-    cargarDatosEnVista(usuarioActivo);
+    // Identificación del usuario autenticado
+    const usuarioId = usuarioActivo.id;
 
-    // Si viene desde el menú con ?tab=seguridad, abre directo el cambio de contraseña
+    if (!usuarioId) {
+        await mostrarNotificacion({
+            tipo: "error",
+            titulo: "Error de sesión",
+            mensaje: "No fue posible identificar tu usuario. Inicia sesión nuevamente."
+        });
+
+        cerrarSesion();
+        window.location.href = "./login.html";
+        return;
+    }
+
+    // Consultar perfil desde el backend
+    try {
+        const usuarioServidor = await apiRequest(
+            `${API_ENDPOINTS.usuarios}/${usuarioId}`
+        );
+
+        usuarioActivo = {
+            ...usuarioActivo,
+            ...usuarioServidor
+        };
+
+        guardarSesion(token, usuarioActivo);
+
+        cargarDatosEnVista(usuarioActivo);
+
+    } catch (error) {
+        console.error("Error al consultar el perfil:", error);
+
+        await mostrarNotificacion({
+            tipo: "error",
+            titulo: "Error al cargar el perfil",
+            mensaje: error.message || "No fue posible consultar tus datos."
+        });
+
+        if (error.status === 401) {
+            cerrarSesion();
+            window.location.href = "./login.html";
+            return;
+        }
+    }
+
+    // Pestaña inicial
     const params = new URLSearchParams(window.location.search);
     const tabInicial = params.get("tab");
+
     if (tabInicial === "seguridad" || tabInicial === "datos") {
         activarTab(tabInicial);
     }
 
-    // Cambio de pestañas
+    // Navegación entre pestañas
     document.querySelectorAll(".perfil-tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => activarTab(btn.dataset.tab));
+        btn.addEventListener("click", () => {
+            activarTab(btn.dataset.tab);
+        });
     });
 
     // Mostrar / ocultar contraseñas
@@ -63,6 +136,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         btn.addEventListener("click", () => {
             const input = document.getElementById(btn.dataset.target);
             const icono = btn.querySelector("i");
+
             const esPassword = input.type === "password";
 
             input.type = esPassword ? "text" : "password";
@@ -70,49 +144,86 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     });
 
-    // Guardar datos de perfil
+    // Actualizar perfil
     const formDatos = document.getElementById("formDatosPerfil");
+
     formDatos.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const nombre = document.getElementById("perfilNombre").value.trim();
-        const correo = document.getElementById("perfilCorreo").value.trim();
         const telefono = document.getElementById("perfilTelefono").value.trim();
-        const ciudad = document.getElementById("perfilCiudad").value.trim();
-        const direccion = document.getElementById("perfilDireccion").value.trim();
+        const correo = usuarioActivo.correo;
 
-        if (!nombre || !correo) {
+        if (!nombre || !telefono) {
             await mostrarNotificacion({
                 tipo: "error",
                 titulo: "Campos incompletos",
-                mensaje: "El nombre y el correo electrónico son obligatorios."
+                mensaje: "El nombre y el teléfono son obligatorios."
             });
+
             return;
         }
 
-        const usuarioActualizado = {
-            ...usuarioActivo,
+        const datos = {
             nombre,
-            correo,
-            email: correo,
             telefono,
-            ciudad,
-            direccion
+            correo
         };
 
-        // Actualiza en localStorage (ajusta la clave si tu auth.js usa una distinta)
-        localStorage.setItem("usuarioActivo", JSON.stringify(usuarioActualizado));
-        cargarDatosEnVista(usuarioActualizado);
+        try {
+            const usuarioActualizado = await apiRequest(
+                `${API_ENDPOINTS.usuarios}/${usuarioId}`,
+                {
+                    method: "PUT",
+                    body: JSON.stringify(datos)
+                }
+            );
 
-        await mostrarNotificacion({
-            tipo: "exito",
-            titulo: "Perfil actualizado",
-            mensaje: "Tus datos personales se guardaron correctamente."
-        });
+            // Actualizar la sesión con la respuesta del backend
+            usuarioActivo = {
+                ...usuarioActivo,
+                ...usuarioActualizado
+            };
+
+            guardarSesion(token, usuarioActivo);
+
+            cargarDatosEnVista(usuarioActivo);
+
+            await mostrarNotificacion({
+                tipo: "exito",
+                titulo: "Perfil actualizado",
+                mensaje: "Tus datos personales se actualizaron correctamente."
+            });
+
+        } catch (error) {
+            console.error("Error al actualizar el perfil:", error);
+
+            await mostrarNotificacion({
+                tipo: "error",
+                titulo: "No se pudo actualizar",
+                mensaje: error.message || "Ocurrió un error al guardar tus datos."
+            });
+
+            if (error.status === 401) {
+                cerrarSesion();
+                window.location.href = "./login.html";
+            }
+        }
+    });
+    const campoCorreo = document.getElementById("perfilCorreo");
+    const mensajeCorreo = document.getElementById("mensajeCorreo");
+
+    campoCorreo.addEventListener("click", () => {
+        mensajeCorreo.classList.remove("oculto");
+    });
+
+    campoCorreo.addEventListener("blur", () => {
+        mensajeCorreo.classList.add("oculto");
     });
 
     // Cambiar contraseña
     const formPassword = document.getElementById("formCambiarContrasena");
+
     formPassword.addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -126,6 +237,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 titulo: "Campos requeridos",
                 mensaje: "Completa todos los campos de contraseña."
             });
+
             return;
         }
 
@@ -135,6 +247,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 titulo: "Contraseña muy corta",
                 mensaje: "La nueva contraseña debe tener al menos 8 caracteres."
             });
+
             return;
         }
 
@@ -144,30 +257,43 @@ document.addEventListener("DOMContentLoaded", async () => {
                 titulo: "No coinciden",
                 mensaje: "La confirmación no coincide con la nueva contraseña."
             });
+
             return;
         }
 
-        if (usuarioActivo.password && usuarioActivo.password !== actual) {
+        try {
+            await apiRequest(
+                `${API_ENDPOINTS.usuarios}/${usuarioId}/contrasena`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        contrasenaActual: actual,
+                        contrasenaNueva: nueva
+                    })
+                }
+            );
+
+            formPassword.reset();
+
+            await mostrarNotificacion({
+                tipo: "exito",
+                titulo: "Contraseña actualizada",
+                mensaje: "Tu contraseña se cambió correctamente."
+            });
+
+        } catch (error) {
+            console.error("Error al cambiar la contraseña:", error);
+
             await mostrarNotificacion({
                 tipo: "error",
-                titulo: "Contraseña incorrecta",
-                mensaje: "La contraseña actual ingresada no es correcta."
+                titulo: "No se pudo cambiar la contraseña",
+                mensaje: error.message || "Verifica los datos e inténtalo nuevamente."
             });
-            return;
+
+            if (error.status === 401) {
+                cerrarSesion();
+                window.location.href = "./login.html";
+            }
         }
-
-        const usuarioActualizado = {
-            ...usuarioActivo,
-            password: nueva
-        };
-        localStorage.setItem("usuarioActivo", JSON.stringify(usuarioActualizado));
-
-        formPassword.reset();
-
-        await mostrarNotificacion({
-            tipo: "exito",
-            titulo: "Contraseña actualizada",
-            mensaje: "Tu contraseña ha sido cambiada con éxito."
-        });
     });
 });
