@@ -1,13 +1,32 @@
 
 import { apiRequest, API_ENDPOINTS } from "../services/api.js";
 import { configurarRutasNavegacion } from "../utils/rutas.js";
+import { mostrarNotificacion } from "../services/notificaciones.js";
+
+async function cargarNotificaciones() {
+    const contenedor = document.getElementById("notificaciones-container");
+
+    if (!contenedor) {
+        throw new Error("No existe el contenedor de notificaciones.");
+    }
+
+    const respuesta = await fetch("./notificaciones.html");
+
+    if (!respuesta.ok) {
+        throw new Error("No se pudo cargar el modal de notificaciones.");
+    }
+
+    contenedor.innerHTML = await respuesta.text();
+}
+
+await cargarNotificaciones();
 
 configurarRutasNavegacion(document);
 
 const formRegistro = document.getElementById("registroForm");
 
 if (formRegistro) {
-    formRegistro.addEventListener("submit", async function(evento) {
+    formRegistro.addEventListener("submit", async function (evento) {
         evento.preventDefault();
 
         const valNombre = document.getElementById("nombre").value.trim();
@@ -62,12 +81,22 @@ if (formRegistro) {
                 })
             });
 
-            alert("¡Cuenta creada con éxito! Ahora puedes iniciar sesión.");
+            await mostrarNotificacion({
+                tipo: "exito",
+                titulo: "¡Registro exitoso!",
+                mensaje: "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión."
+            });
 
             formRegistro.reset();
 
+            window.location.href = "../pages/login.html";
+
         } catch (error) {
-            alert(error.message);
+            await mostrarNotificacion({
+                tipo: "error",
+                titulo: "No se pudo completar el registro",
+                mensaje: error.message
+            });
         }
     });
 }
@@ -76,7 +105,7 @@ const btnOjo = document.getElementById("togglePasswordBtn");
 const inputPassword = document.getElementById("password");
 
 if (btnOjo && inputPassword) {
-    btnOjo.addEventListener("click", function() {
+    btnOjo.addEventListener("click", function () {
         inputPassword.type =
             inputPassword.type === "password" ? "text" : "password";
     });
