@@ -10,6 +10,11 @@ import {
     API_ENDPOINTS
 } from "../services/api.js";
 
+import {
+    obtenerUrlLogin,
+    protegerRuta
+} from "../services/Autorizacion.js";
+
 import { mostrarNotificacion } from "../services/notificaciones.js";
 
 function obtenerIniciales(nombre = "") {
@@ -62,13 +67,12 @@ function cargarDatosEnVista(usuario) {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    let usuarioActivo = obtenerUsuario();
-    const token = obtenerToken();
-
-    if (!usuarioActivo || !token) {
-        window.location.href = "./login.html";
+    if (!protegerRuta()) {
         return;
     }
+
+    let usuarioActivo = obtenerUsuario();
+    const token = obtenerToken();
 
     // Identificación del usuario autenticado
     const usuarioId = usuarioActivo.id;
@@ -81,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
 
         cerrarSesion();
-        window.location.href = "./login.html";
+        window.location.replace(obtenerUrlLogin());
         return;
     }
 
@@ -111,7 +115,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (error.status === 401) {
             cerrarSesion();
-            window.location.href = "./login.html";
+            window.location.replace(obtenerUrlLogin());
             return;
         }
     }
@@ -206,7 +210,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (error.status === 401) {
                 cerrarSesion();
-                window.location.href = "./login.html";
+                window.location.replace(obtenerUrlLogin());
             }
         }
     });
@@ -292,7 +296,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (error.status === 401) {
                 cerrarSesion();
-                window.location.href = "./login.html";
+                window.location.replace(obtenerUrlLogin());
             }
         }
     });

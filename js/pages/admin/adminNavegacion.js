@@ -3,6 +3,7 @@ import {
   cerrarSesion,
   obtenerUsuario,
 } from "../../services/auth.js";
+import { protegerRuta } from "../../services/Autorizacion.js";
 import { obtenerRutaProyecto } from "../../utils/rutas.js";
 import { el } from "./adminDomUtils.js";
 
@@ -72,25 +73,11 @@ export function inicializarNavegacionAdmin() {
 }
 
 export function inicializarSesionAdmin() {
+  if (!protegerRuta(["ADMIN"])) {
+    return false;
+  }
+
   const usuario = obtenerUsuario();
-
-  if (!usuario) {
-    window.location.href = new URL(
-      "pages/login.html",
-      obtenerRutaProyecto(),
-    ).href;
-
-    return false;
-  }
-
-  // Existe una sesión, pero no pertenece a un administrador.
-  if (usuario.rol !== "ADMIN") {
-    alert("No tienes permisos para acceder a esta página.");
-
-    window.location.href = obtenerRutaProyecto().href;
-
-    return false;
-  }
 
   // información del administrador
   const nombreCompleto = usuario.nombreCompleto || usuario.nombre;

@@ -1,36 +1,26 @@
+import { obtenerSesion } from "./auth.js";
+import { obtenerRutaProyecto } from "../utils/rutas.js";
 
-import {
-    obtenerUsuario
-} from "./auth.js";
-
-import {
-    obtenerRutaProyecto
-} from "../utils/rutas.js";
+export function obtenerUrlLogin() {
+  return new URL("pages/login.html", obtenerRutaProyecto()).href;
+}
 
 export function protegerRuta(rolesPermitidos = []) {
-    const usuario = obtenerUsuario();
+  const sesion = obtenerSesion();
 
-    // Verificar que exista una sesión.
-    if (!usuario) {
-        window.location.href = new URL(
-            "pages/login.html",
-            obtenerRutaProyecto()
-        ).href;
+  // Verificar que exista una sesión válida (token + usuario).
+  if (!sesion || !sesion.usuario) {
+    window.location.replace(obtenerUrlLogin());
+    return false;
+  }
 
-        return false;
-    }
+  if (
+    rolesPermitidos.length > 0 &&
+    !rolesPermitidos.includes(sesion.usuario.rol)
+  ) {
+    window.location.replace(obtenerUrlLogin());
+    return false;
+  }
 
-    // Verificar los permisos según el rol.
-    if (
-        rolesPermitidos.length > 0 &&
-        !rolesPermitidos.includes(usuario.rol)
-    ) {
-        alert("No tienes permisos para acceder a esta página.");
-
-        window.location.href = obtenerRutaProyecto().href;
-
-        return false;
-    }
-
-    return true;
+  return true;
 }
