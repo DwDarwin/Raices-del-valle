@@ -71,8 +71,8 @@ if (formLogin) {
 
             if (destino === "canasta.html") {
                 window.location.href = new URL(
-                    "canasta.html",
-                    window.location.href
+                    "pages/canasta.html",
+                    obtenerRutaProyecto()
                 ).href;
             } else {
                 window.location.href = obtenerRutaProyecto().href;
