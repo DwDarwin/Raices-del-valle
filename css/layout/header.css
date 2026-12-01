@@ -247,6 +247,13 @@
     display: none;
   }
 
+  .nav-links a.active {
+    color: var(--color-brand-earth);
+    font-weight: 600;
+    border-left: 3px solid var(--color-brand-earth);
+    padding-left: 10px;
+  }
+
   .nav-links .profile-btn {
     width: 100%;
     padding: 12px 0;
