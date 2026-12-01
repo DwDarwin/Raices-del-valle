@@ -11,8 +11,14 @@ import {
   PORCENTAJE_DESCUENTO,
   obtenerSuscripcion,
 } from "../storage/suscripcionStorage.js";
-import { formatearMoneda } from "../utils/formato.js";
-import { obtenerRutaImagenDesdeRaiz } from "../utils/rutas.js";
+import {
+  formatearFecha,
+  formatearMoneda,
+} from "../utils/formato.js";
+import {
+  obtenerRutaImagenDesdeRaiz,
+  obtenerRutaProyecto,
+} from "../utils/rutas.js";
 import { API_ENDPOINTS } from "../services/api.js";
 
 const ENVIO_BASE = 14000;
@@ -24,14 +30,6 @@ function crearElemento(tag, clase, texto) {
   if (texto !== undefined) elemento.textContent = texto;
 
   return elemento;
-}
-
-
-function formatearFechaPedido(fecha = new Date()) {
-  return new Intl.DateTimeFormat("es-CO", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(fecha);
 }
 
 function inicializarCanasta() {
@@ -256,8 +254,8 @@ function inicializarCanasta() {
     }
 
     if (ordenFecha) {
-      ordenFecha.textContent = formatearFechaPedido(
-        new Date(pedidoResponse.fechaPedido)
+      ordenFecha.textContent = formatearFecha(
+        pedidoResponse.fechaPedido || new Date()
       );
     }
     if (ordenCliente) {
@@ -323,7 +321,7 @@ function inicializarCanasta() {
   }
 
   botonCerrarModalFacturacion?.addEventListener("click", () => {
-    window.location.href = "../index.html";
+    window.location.href = obtenerRutaProyecto().href;
   });
 
 
@@ -441,10 +439,7 @@ function inicializarCanasta() {
   });
 
   botonIrALogin.addEventListener("click", () => {
-    const urlLogin = new URL(
-      "login.html",
-      window.location.href
-    );
+    const urlLogin = new URL("pages/login.html", obtenerRutaProyecto());
 
     urlLogin.searchParams.set("redirect", "canasta.html");
 
