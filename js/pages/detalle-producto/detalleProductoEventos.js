@@ -1,7 +1,8 @@
 import { formatearMoneda } from "../../utils/formato.js";
 
 export function vincularInteraccionesDetalle(producto, documento) {
-  let cantidad = 1;
+  const stockDisponible = Math.max(0, Math.floor(Number(producto.stock) || 0));
+  let cantidad = stockDisponible > 0 ? 1 : 0;
   const precioUnitario = producto.price;
 
   const botonRestar = documento.getElementById("btn-decrease");
@@ -15,7 +16,17 @@ export function vincularInteraccionesDetalle(producto, documento) {
     if (textoTotal) {
       textoTotal.textContent = formatearMoneda(precioUnitario * cantidad);
     }
+    if (botonRestar) botonRestar.disabled = cantidad <= 1;
+    if (botonSumar) {
+      botonSumar.disabled = stockDisponible <= 0 || cantidad >= stockDisponible;
+    }
+    if (botonAgregar && stockDisponible <= 0) {
+      botonAgregar.disabled = true;
+      botonAgregar.textContent = "Producto agotado";
+    }
   };
+
+  actualizarCantidadYTotal();
 
   botonRestar?.addEventListener("click", () => {
     if (cantidad > 1) {
@@ -25,11 +36,15 @@ export function vincularInteraccionesDetalle(producto, documento) {
   });
 
   botonSumar?.addEventListener("click", () => {
-    cantidad++;
-    actualizarCantidadYTotal();
+    if (stockDisponible > 0 && cantidad < stockDisponible) {
+      cantidad++;
+      actualizarCantidadYTotal();
+    }
   });
 
   botonAgregar?.addEventListener("click", () => {
+    if (stockDisponible <= 0 || cantidad <= 0) return;
+
     documento.dispatchEvent(
       new CustomEvent("raices:agregar-carrito", {
         detail: { productoId: producto.id, cantidad },

@@ -173,6 +173,25 @@ small {
 .topbar strong {
   color: var(--ink);
 }
+.topbar__user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topbar__user-info {
+  text-align: right;
+  line-height: 1.2;
+}
+.topbar__user-info strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.topbar__user-info small {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
 .avatar {
   display: grid;
   place-items: center;
@@ -614,9 +633,72 @@ td strong {
   font-size: 0.88rem;
   color: var(--muted);
 }
-.photo .error {
-  margin: 6px 0 0;
-  color: #a8402a;
+.photo__controls {
+  flex: 1;
+  min-width: 0;
+}
+.photo__controls input[type="url"] {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+.photo__tabs {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.photo__tab {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.photo__tab.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+.photo__file-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px dashed var(--primary);
+  border-radius: 10px;
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.photo__file-label:hover {
+  background: #edf3ef;
+}
+.photo__file-label i {
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.photo__status {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.photo__status--loading {
+  color: var(--accent);
+}
+.photo__status--success {
+  color: #2d5a43;
 }
 .photo .error {
   margin: 6px 0 0;

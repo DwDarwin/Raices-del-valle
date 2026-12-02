@@ -1,4 +1,7 @@
-import { formatearMoneda } from "../../utils/formato.js";
+import {
+  calcularFechaEntregaEstimada,
+  formatearMoneda,
+} from "../../utils/formato.js";
 import {
   crearTarjetaProducto,
   vincularEventosTarjetas,
@@ -72,7 +75,7 @@ function renderizarInformacionProducto(producto) {
       <div class="delivery-notice">
         <i class="bx bx-car icon-delivery"></i>
         <div>
-          <p class="delivery-highlight">Entrega estimada: viernes 20 de Noviembre</p>
+          <p class="delivery-highlight">Entrega estimada: ${calcularFechaEntregaEstimada()}</p>
           <p class="delivery-sub">Compra antes del miércoles a las 6 p.m.</p>
         </div>
       </div>

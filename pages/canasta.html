@@ -1,8 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Revisa los productos de tu canasta en Raíces del Valle.">
+    <meta name="description" content="Revisa los productos de tu canasta y confirma tu pedido en Raíces del Valle.">
     <title>Mi canasta | Raíces del Valle</title>
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23102e22'/%3E%3Cpath d='M10 22c0-7 5-12 12-12 0 7-5 12-12 12zm0 0l7-7' stroke='%23f6f1e7' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +67,7 @@
                 </div>
 
                 <div class="resumen-fila">
-                    <span>Envío</span>
+                    <span>Envío estándar</span>
                     <strong id="envioCanasta">$ 14 000</strong>
                 </div>
 
@@ -144,14 +150,18 @@
 
     <dialog id="modalSesionRequerida" class="modal-facturacion modal-sesion" aria-labelledby="tituloModalSesion">
         <div class="modal-facturacion-contenido">
+            <button id="cerrarModalSesionX" class="modal-sesion-cerrar-x" type="button" aria-label="Cerrar aviso">
+                <i class="bx bx-x" aria-hidden="true"></i>
+            </button>
+
             <span class="modal-icono modal-icono-sesion">
-                <i class="bx bx-user-check" aria-hidden="true"></i>
+                <i class="bx bx-shopping-bag" aria-hidden="true"></i>
             </span>
-            <span class="orden-etiqueta">PASO PREVIO</span>
-            <h2 id="tituloModalSesion">Inicia sesión para comprar</h2>
+            <span class="orden-etiqueta">CASI LISTO</span>
+            <h2 id="tituloModalSesion">Inicia sesión para completar tu pedido</h2>
             <p class="modal-descripcion">
-                Tus productos seguirán guardados en tu canasta. Inicia sesión con tu cuenta para confirmar tu pedido y
-                coordinar la entrega.
+                No te preocupes, tus productos quedan guardados en tu canasta. Ingresa o crea tu cuenta en segundos para
+                confirmar tu compra y coordinar la entrega.
             </p>
 
             <div class="modal-sesion-acciones">
@@ -160,7 +170,7 @@
                     <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
                 </button>
                 <a class="modal-sesion-registro" href="#" data-ruta="pages/registro.html">
-                    ¿No tienes cuenta? Regístrate aquí
+                    Crear cuenta gratis
                 </a>
                 <button id="cerrarModalSesion" class="modal-sesion-cancelar" type="button">
                     Seguir revisando mi canasta

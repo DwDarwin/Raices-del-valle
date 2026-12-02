@@ -97,6 +97,7 @@ function normalizarProductoDetalle(productoOriginal) {
     name: producto.name || producto.nombre || "Producto campesino",
     category: producto.category || producto.categoria,
     price: Number(producto.price ?? producto.precio ?? 0),
+    stock: Math.max(0, Math.floor(Number(producto.stock) || 0)),
     unit:
       producto.unit ||
       producto.presentacion ||
@@ -107,7 +108,7 @@ function normalizarProductoDetalle(productoOriginal) {
       producto.description ||
       producto.descripcion ||
       "Recolectada a mano en su punto justo para conservar todo el sabor de nuestra tierra.",
-    producer: "Finca Familia Chindoy",
+    producer: producto.productor || producto.producer || "Finca Familia Chindoy",
     tag: producto.tag || producto.etiqueta || "COSECHA FRESCA",
     gallery:
       Array.isArray(producto.gallery) && producto.gallery.length > 0

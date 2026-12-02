@@ -28,10 +28,102 @@ let busquedaPedidos = "";
 let filtroEstadoPedidos = "";
 let filtroDescuentoPedidos = "";
 let idPedidoActivoEnModal = null;
+const cacheUsuariosCompradores = new Map();
 
 function construirHeadersAuth() {
   const token = obtenerToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function primerValorValido(...candidatos) {
+  for (const valor of candidatos) {
+    if (valor === null || valor === undefined) continue;
+    const texto = String(valor).trim();
+    if (texto !== "" && texto !== "-" && texto !== "null" && texto !== "undefined") {
+      return texto;
+    }
+  }
+  return "";
+}
+
+function normalizarDatosComprador(origen, idUsuarioFallback = "") {
+  const usuario = origen?.usuario || origen?.cliente || origen?.usuarioDTO || {};
+  const id = primerValorValido(
+    origen?.idUsuario,
+    origen?.id_usuario,
+    origen?.usuarioId,
+    usuario?.id,
+    usuario?.id_usuario,
+    idUsuarioFallback,
+  );
+
+  return {
+    id: id || "-",
+    nombre: primerValorValido(
+      usuario?.nombre,
+      usuario?.nombreCompleto,
+      origen?.nombreUsuario,
+      origen?.nombreCliente,
+      origen?.clienteNombre,
+      origen?.usuarioNombre,
+      origen?.nombre,
+    ),
+    documento: primerValorValido(
+      usuario?.documento,
+      usuario?.numeroDocumento,
+      usuario?.cedula,
+      origen?.documentoUsuario,
+      origen?.documentoCliente,
+      origen?.clienteDocumento,
+      origen?.usuarioDocumento,
+      origen?.numeroDocumento,
+      origen?.documento,
+    ),
+    telefono: primerValorValido(
+      usuario?.telefono,
+      usuario?.numeroTelefono,
+      usuario?.celular,
+      origen?.telefonoUsuario,
+      origen?.telefonoCliente,
+      origen?.clienteTelefono,
+      origen?.usuarioTelefono,
+      origen?.numeroTelefono,
+      origen?.celular,
+      origen?.telefono,
+    ),
+    correo: primerValorValido(
+      usuario?.correo,
+      usuario?.email,
+      usuario?.emailUsuario,
+      origen?.correoUsuario,
+      origen?.correoCliente,
+      origen?.clienteCorreo,
+      origen?.usuarioCorreo,
+      origen?.emailUsuario,
+      origen?.emailCliente,
+      origen?.correo,
+      origen?.email,
+    ),
+  };
+}
+
+function tieneDatosCompradorIncompletos(usuario) {
+  return (
+    !usuario?.nombre ||
+    !usuario?.documento ||
+    !usuario?.telefono ||
+    !usuario?.correo
+  );
+}
+
+function combinarDatosComprador(actual, remoto) {
+  return {
+    id: primerValorValido(actual?.id, remoto?.id) || "-",
+    nombre: primerValorValido(actual?.nombre, remoto?.nombre),
+    documento: primerValorValido(actual?.documento, remoto?.documento),
+    telefono: primerValorValido(actual?.telefono, remoto?.telefono),
+    correo: primerValorValido(actual?.correo, remoto?.correo),
+  };
 }
 
 function adaptarEstadoPedido(estadoRaw) {
@@ -80,8 +172,8 @@ function adaptarPedidoBackend(pedido, indice = 0) {
   const id = pedido?.id ?? indice + 1;
   const codigoPedido =
     pedido?.codigoPedido || `RDV-${String(id).padStart(6, "0")}`;
-  const usuario = pedido?.usuario || {};
-  const idUsuario = pedido?.idUsuario ?? usuario.id ?? "-";
+  const usuario = normalizarDatosComprador(pedido);
+  const idUsuario = usuario.id;
 
   const detallesRaw = Array.isArray(pedido?.detalles) ? pedido.detalles : [];
   const detalles = detallesRaw.map(adaptarDetallePedidoBackend);
@@ -104,25 +196,7 @@ function adaptarPedidoBackend(pedido, indice = 0) {
     codigoPedido,
     idUsuario,
     estado: adaptarEstadoPedido(pedido?.estado),
-    usuario: {
-      id: idUsuario,
-      nombre:
-        usuario.nombre ||
-        pedido?.nombreUsuario ||
-        "Cliente Raíces del Valle",
-      documento:
-        usuario.documento ||
-        pedido?.documentoUsuario ||
-        "No especificado",
-      telefono:
-        usuario.telefono ||
-        pedido?.telefonoUsuario ||
-        "No especificado",
-      correo:
-        usuario.correo ||
-        pedido?.correoUsuario ||
-        "-",
-    },
+    usuario,
     subtotal,
     descuento,
     costoEnvio,
@@ -221,9 +295,84 @@ function renderizarMensajeTablaPedidos(mensaje) {
   tbody.append(fila);
 }
 
+async function consultarUsuarioPorIdApi(idUsuario) {
+  const clave = String(idUsuario);
+  if (cacheUsuariosCompradores.has(clave)) {
+    return cacheUsuariosCompradores.get(clave);
+  }
+
+  const datos = await apiRequest(`${API_ENDPOINTS.usuarios}/${clave}`, {
+    method: "GET",
+    headers: construirHeadersAuth(),
+  });
+
+  if (!datos) return null;
+
+  const comprador = normalizarDatosComprador({ usuario: datos }, clave);
+  cacheUsuariosCompradores.set(clave, comprador);
+  return comprador;
+}
+
+async function enriquecerCompradoresPedidos(pedidos) {
+  const idsFaltantes = [
+    ...new Set(
+      pedidos
+        .filter(
+          (pedido) =>
+            tieneDatosCompradorIncompletos(pedido.usuario) &&
+            /^\d+$/.test(String(pedido.idUsuario)),
+        )
+        .map((pedido) => String(pedido.idUsuario)),
+    ),
+  ];
+
+  if (idsFaltantes.length === 0) return pedidos;
+
+  try {
+    const usuarios = await apiRequest(API_ENDPOINTS.usuarios, {
+      method: "GET",
+      headers: construirHeadersAuth(),
+    });
+
+    if (Array.isArray(usuarios)) {
+      usuarios.forEach((usuario) => {
+        if (usuario?.id != null) {
+          const clave = String(usuario.id);
+          cacheUsuariosCompradores.set(
+            clave,
+            normalizarDatosComprador({ usuario }, clave),
+          );
+        }
+      });
+    }
+  } catch {
+    // Si el endpoint listado general no está disponible, se consultan individualmente
+  }
+
+  const idsPendientes = idsFaltantes.filter(
+    (id) => !cacheUsuariosCompradores.has(id),
+  );
+
+  if (idsPendientes.length > 0) {
+    await Promise.allSettled(
+      idsPendientes.map((id) => consultarUsuarioPorIdApi(id)),
+    );
+  }
+
+  return pedidos.map((pedido) => {
+    const remoto = cacheUsuariosCompradores.get(String(pedido.idUsuario));
+    if (!remoto) return pedido;
+    return {
+      ...pedido,
+      usuario: combinarDatosComprador(pedido.usuario, remoto),
+    };
+  });
+}
+
 export async function cargarPedidos() {
   try {
-    listaPedidos = await consultarPedidosApi();
+    const pedidosApi = await consultarPedidosApi();
+    listaPedidos = await enriquecerCompradoresPedidos(pedidosApi);
     renderizarVistaPedidos();
   } catch (error) {
     console.error("Error al cargar pedidos desde el backend:", error);
@@ -347,8 +496,14 @@ function crearFilaTablaPedido(pedido) {
   // 2. Cliente (usuario.nombre + usuario.telefono)
   const celdaCliente = crearElemento("td");
   celdaCliente.append(
-    crearElemento("strong", "", pedido.usuario.nombre),
-    crearElemento("small", "", `Tel. ${pedido.usuario.telefono}`),
+    crearElemento("strong", "", pedido.usuario.nombre || "Cliente Raíces del Valle"),
+    crearElemento(
+      "small",
+      "",
+      pedido.usuario.telefono
+        ? `Tel. ${pedido.usuario.telefono}`
+        : pedido.usuario.correo || "Sin teléfono registrado",
+    ),
   );
 
   // 3. Resumen de compra (detalles)
@@ -468,7 +623,18 @@ function crearFilaDetalleModalPedido(detalle) {
   return fila;
 }
 
-function abrirModalDetallePedido(pedido) {
+function pintarDatosClienteEnModal(usuario) {
+  el("det-cliente-nombre").textContent =
+    usuario?.nombre || "Cliente Raíces del Valle";
+  el("det-cliente-documento").textContent =
+    `Documento: ${usuario?.documento || "No registrado"}`;
+  el("det-cliente-telefono").textContent =
+    `Teléfono: ${usuario?.telefono || "No registrado"}`;
+  el("det-cliente-correo").textContent =
+    `Correo: ${usuario?.correo || "No registrado"}`;
+}
+
+async function abrirModalDetallePedido(pedido) {
   if (!pedido) return;
 
   idPedidoActivoEnModal = pedido.id;
@@ -477,12 +643,7 @@ function abrirModalDetallePedido(pedido) {
   el("modal-pedido-fecha").textContent =
     `Realizado el ${formatearFecha(pedido.fechaPedido)}`;
 
-  el("det-cliente-nombre").textContent = pedido.usuario.nombre;
-  el("det-cliente-documento").textContent =
-    `Documento: ${pedido.usuario.documento}`;
-  el("det-cliente-telefono").textContent =
-    `Teléfono: ${pedido.usuario.telefono}`;
-  el("det-cliente-correo").textContent = `Correo: ${pedido.usuario.correo}`;
+  pintarDatosClienteEnModal(pedido.usuario);
 
   const selectEstadoModal = el("det-pedido-estado-select");
   if (selectEstadoModal) {
@@ -525,6 +686,23 @@ function abrirModalDetallePedido(pedido) {
   el("det-pedido-total").textContent = formatearMoneda(pedido.total);
 
   el("modal-pedido")?.showModal();
+
+  // Si el pedido llegó sin todos los datos del comprador, intentar completarlos por ID
+  if (
+    tieneDatosCompradorIncompletos(pedido.usuario) &&
+    /^\d+$/.test(String(pedido.idUsuario))
+  ) {
+    try {
+      const remoto = await consultarUsuarioPorIdApi(pedido.idUsuario);
+      if (remoto && String(idPedidoActivoEnModal) === String(pedido.id)) {
+        pedido.usuario = combinarDatosComprador(pedido.usuario, remoto);
+        pintarDatosClienteEnModal(pedido.usuario);
+        renderizarVistaPedidos();
+      }
+    } catch {
+      // Mantiene el fallback limpio si el usuario ya no existe o no hay permiso
+    }
+  }
 }
 
 function cerrarModalDetallePedido() {

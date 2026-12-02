@@ -1,4 +1,5 @@
-import { obtenerSesion } from "../services/auth.js";
+import { esUsuarioAdmin, obtenerSesion } from "../services/auth.js";
+import { mostrarNotificacion } from "../services/notificaciones.js";
 import {
   obtenerCarrito,
   guardarCarrito,
@@ -9,13 +10,96 @@ import {
 import {
   CODIGO_DESCUENTO,
   PORCENTAJE_DESCUENTO,
-  obtenerSuscripcion,
+  marcarCuponUsadoUsuario,
+  puedeUsarCuponUsuario,
 } from "../storage/suscripcionStorage.js";
-import { formatearMoneda } from "../utils/formato.js";
-import { obtenerRutaImagenDesdeRaiz } from "../utils/rutas.js";
+import {
+  formatearFecha,
+  formatearMoneda,
+} from "../utils/formato.js";
+import {
+  obtenerRutaImagenDesdeRaiz,
+  obtenerRutaProyecto,
+} from "../utils/rutas.js";
 import { API_ENDPOINTS } from "../services/api.js";
 
 const ENVIO_BASE = 14000;
+
+const MENSAJES_GENERICOS_HTTP = new Set([
+  "conflict",
+  "bad request",
+  "unauthorized",
+  "forbidden",
+  "not found",
+  "internal server error",
+]);
+
+async function diagnosticarConflictoStock(itemsCanasta) {
+  try {
+    const resp = await fetch(API_ENDPOINTS.productos);
+    if (!resp.ok) return "";
+    const catalogo = await resp.json();
+    if (!Array.isArray(catalogo)) return "";
+
+    const porId = new Map(catalogo.map((p) => [String(p.id), p]));
+    const incidencias = [];
+
+    for (const item of itemsCanasta) {
+      const producto = porId.get(String(item.id));
+      if (!producto) {
+        incidencias.push(`${item.nombre || "Un producto"} ya no está disponible`);
+        continue;
+      }
+
+      const stock = Number(producto.stock) || 0;
+      const publicado =
+        String(producto.estado || "").trim().toLowerCase() === "publicado";
+
+      if (!publicado || stock <= 0) {
+        incidencias.push(`${producto.nombre} está agotado`);
+      } else if (Number(item.cantidad) > stock) {
+        incidencias.push(
+          `${producto.nombre} solo tiene ${stock} ${stock === 1 ? "unidad disponible" : "unidades disponibles"}`,
+        );
+      }
+    }
+
+    if (incidencias.length > 0) {
+      return `${incidencias.join(". ")}. Ajusta tu canasta e inténtalo nuevamente.`;
+    }
+  } catch {
+    // Si falla el diagnóstico, se usa el mensaje estándar
+  }
+
+  return "";
+}
+
+async function construirMensajeErrorPedido(status, resultado, itemsCanasta) {
+  const mensajeBackend = String(
+    resultado.mensaje || resultado.detalle || resultado.message || "",
+  ).trim();
+
+  if (
+    mensajeBackend &&
+    !MENSAJES_GENERICOS_HTTP.has(mensajeBackend.toLowerCase())
+  ) {
+    return mensajeBackend;
+  }
+
+  if (status === 409) {
+    const detalleStock = await diagnosticarConflictoStock(itemsCanasta);
+    return (
+      detalleStock ||
+      "Uno o más productos de tu canasta no tienen stock suficiente o ya no están disponibles. Revisa las cantidades e inténtalo nuevamente."
+    );
+  }
+
+  if (status === 401) {
+    return "Tu sesión expiró. Inicia sesión nuevamente para completar tu compra.";
+  }
+
+  return `No fue posible registrar el pedido (error ${status}). Inténtalo nuevamente.`;
+}
 
 function crearElemento(tag, clase, texto) {
   const elemento = document.createElement(tag);
@@ -24,14 +108,6 @@ function crearElemento(tag, clase, texto) {
   if (texto !== undefined) elemento.textContent = texto;
 
   return elemento;
-}
-
-
-function formatearFechaPedido(fecha = new Date()) {
-  return new Intl.DateTimeFormat("es-CO", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(fecha);
 }
 
 function inicializarCanasta() {
@@ -70,8 +146,86 @@ function inicializarCanasta() {
 
   if (!lista || !estadoVacio) return;
 
+  if (esUsuarioAdmin()) {
+    lista.hidden = true;
+    estadoVacio.hidden = false;
+    cantidadProductos.textContent = "Modo administrador";
+
+    const tituloVacio = estadoVacio.querySelector("h2");
+    const textoVacio = estadoVacio.querySelector("p");
+    const enlaceVacio = estadoVacio.querySelector("a");
+
+    if (tituloVacio) tituloVacio.textContent = "Compras deshabilitadas para administrador";
+    if (textoVacio) {
+      textoVacio.textContent =
+        "Estás navegando con una cuenta de administrador. Para realizar compras, inicia sesión con una cuenta de cliente.";
+    }
+    if (enlaceVacio) {
+      enlaceVacio.textContent = "Ir al panel de administración";
+      enlaceVacio.dataset.ruta = "pages/admin.html";
+      enlaceVacio.href = new URL("pages/admin.html", obtenerRutaProyecto()).href;
+    }
+
+    if (botonContinuar) {
+      botonContinuar.disabled = true;
+      botonContinuar.textContent = "Solo disponible para clientes";
+    }
+    if (codigoDescuento) codigoDescuento.disabled = true;
+    if (botonAplicarDescuento) botonAplicarDescuento.disabled = true;
+    return;
+  }
+
   let carrito = obtenerCarrito();
   let descuentoAplicado = 0;
+  const stockPorProducto = new Map();
+
+  function obtenerStockDisponibleItem(item) {
+    if (stockPorProducto.has(String(item.id))) {
+      return stockPorProducto.get(String(item.id));
+    }
+    if (item.stock !== null && item.stock !== undefined) {
+      const n = Math.floor(Number(item.stock));
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+    return null;
+  }
+
+  async function sincronizarStockCatalogo() {
+    try {
+      const resp = await fetch(API_ENDPOINTS.productos);
+      if (!resp.ok) return;
+      const catalogo = await resp.json();
+      if (!Array.isArray(catalogo)) return;
+
+      stockPorProducto.clear();
+      catalogo.forEach((producto) => {
+        const publicado =
+          String(producto.estado || "publicado").trim().toLowerCase() ===
+          "publicado";
+        const stock = publicado
+          ? Math.max(0, Math.floor(Number(producto.stock) || 0))
+          : 0;
+        stockPorProducto.set(String(producto.id), stock);
+      });
+
+      let huboCambios = false;
+      carrito.forEach((item) => {
+        const stockVivo = stockPorProducto.get(String(item.id));
+        if (stockVivo !== undefined && item.stock !== stockVivo) {
+          item.stock = stockVivo;
+          huboCambios = true;
+        }
+      });
+
+      if (huboCambios) {
+        guardarCarrito(carrito);
+      }
+
+      renderizar();
+    } catch {
+      // Si falla la sincronización, el backend sigue validando al confirmar
+    }
+  }
 
 
   async function registrarPedido(usuario, token) {
@@ -109,11 +263,12 @@ function inicializarCanasta() {
       }
 
       if (!respuesta.ok) {
-        throw new Error(
-          resultado.message ||
-          resultado.error ||
-          `Error al registrar el pedido. Código HTTP: ${respuesta.status}`
+        const mensaje = await construirMensajeErrorPedido(
+          respuesta.status,
+          resultado,
+          carrito,
         );
+        throw new Error(mensaje);
       }
 
       return resultado;
@@ -214,7 +369,21 @@ function inicializarCanasta() {
 
       eliminar.append(iconoEliminar, document.createTextNode("Eliminar"));
 
-      detalle.append(categoria, nombre, presentacion, eliminar);
+      const stockDisponible = obtenerStockDisponibleItem(item);
+
+      detalle.append(categoria, nombre, presentacion);
+
+      if (stockDisponible !== null && item.cantidad > stockDisponible) {
+        const textoAlerta =
+          stockDisponible <= 0
+            ? "Producto agotado por el momento"
+            : `Solo quedan ${stockDisponible} ${stockDisponible === 1 ? "unidad disponible" : "unidades disponibles"}`;
+        detalle.append(
+          crearElemento("span", "canasta-item-stock-alerta", textoAlerta),
+        );
+      }
+
+      detalle.append(eliminar);
 
       // Controles de cantidad.
       const controles = crearElemento("div", "canasta-cantidad");
@@ -232,6 +401,8 @@ function inicializarCanasta() {
       mas.type = "button";
       mas.dataset.accion = "sumar";
       mas.dataset.id = item.id;
+      mas.disabled =
+        stockDisponible !== null && item.cantidad >= stockDisponible;
 
       mas.setAttribute("aria-label", `Agregar una unidad de ${item.nombre}`);
 
@@ -256,8 +427,8 @@ function inicializarCanasta() {
     }
 
     if (ordenFecha) {
-      ordenFecha.textContent = formatearFechaPedido(
-        new Date(pedidoResponse.fechaPedido)
+      ordenFecha.textContent = formatearFecha(
+        pedidoResponse.fechaPedido || new Date()
       );
     }
     if (ordenCliente) {
@@ -323,7 +494,7 @@ function inicializarCanasta() {
   }
 
   botonCerrarModalFacturacion?.addEventListener("click", () => {
-    window.location.href = "../index.html";
+    window.location.href = obtenerRutaProyecto().href;
   });
 
 
@@ -334,7 +505,11 @@ function inicializarCanasta() {
 
   function actualizar() {
     if (!guardarCarrito(carrito)) {
-      alert("No se pudieron guardar los cambios de tu canasta.");
+      mostrarNotificacion({
+        tipo: "error",
+        titulo: "No se pudo guardar",
+        mensaje: "No se pudieron guardar los cambios de tu canasta.",
+      });
     }
 
     renderizar();
@@ -353,6 +528,13 @@ function inicializarCanasta() {
     if (indice === -1) return;
 
     if (accion === "sumar") {
+      const stockDisponible = obtenerStockDisponibleItem(carrito[indice]);
+      if (
+        stockDisponible !== null &&
+        carrito[indice].cantidad >= stockDisponible
+      ) {
+        return;
+      }
       carrito[indice].cantidad += 1;
     } else if (accion === "restar") {
       carrito[indice].cantidad -= 1;
@@ -389,6 +571,10 @@ function inicializarCanasta() {
         sesion.token
       );
 
+      if (descuentoAplicado > 0) {
+        marcarCuponUsadoUsuario(sesion.usuario);
+      }
+
       renderizarDetallePedido(pedidoResponse, sesion.usuario);
 
       eliminarCarrito();
@@ -413,9 +599,14 @@ function inicializarCanasta() {
     } catch (error) {
       console.error("Error al finalizar la compra:", error);
 
-      alert(
-        error.message || "No fue posible registrar tu compra. Inténtalo nuevamente."
-      );
+      await mostrarNotificacion({
+        tipo: "advertencia",
+        titulo: "No pudimos completar tu pedido",
+        mensaje:
+          error.message ||
+          "No fue posible registrar tu compra. Inténtalo nuevamente.",
+        textoAceptar: "Revisar canasta",
+      });
     } finally {
       botonContinuar.disabled = carrito.length === 0;
       botonContinuar.innerHTML = `
@@ -436,15 +627,24 @@ function inicializarCanasta() {
   });
 
   // Cerrar el modal cuando el usuario decide seguir revisando su canasta.
-  botonCerrarModalSesion.addEventListener("click", () => {
+  const botonCerrarModalSesionX = document.getElementById("cerrarModalSesionX");
+
+  botonCerrarModalSesion?.addEventListener("click", () => {
     modalSesion.close();
   });
 
+  botonCerrarModalSesionX?.addEventListener("click", () => {
+    modalSesion.close();
+  });
+
+  modalSesion?.addEventListener("click", (evento) => {
+    if (evento.target === modalSesion) {
+      modalSesion.close();
+    }
+  });
+
   botonIrALogin.addEventListener("click", () => {
-    const urlLogin = new URL(
-      "login.html",
-      window.location.href
-    );
+    const urlLogin = new URL("pages/login.html", obtenerRutaProyecto());
 
     urlLogin.searchParams.set("redirect", "canasta.html");
 
@@ -453,25 +653,25 @@ function inicializarCanasta() {
 
   botonAplicarDescuento.addEventListener("click", () => {
     const codigoIngresado = codigoDescuento.value.trim().toUpperCase();
-    const suscripcion = obtenerSuscripcion();
-    const codigoValido = (
-      suscripcion?.codigoDescuento || CODIGO_DESCUENTO
-    ).toUpperCase();
+    const sesion = obtenerSesion();
 
     if (!codigoIngresado) {
       descuentoAplicado = 0;
       mensajeDescuento.textContent = "Escribe un código para continuar.";
-    } else if (
-      codigoIngresado !== codigoValido &&
-      codigoIngresado !== CODIGO_DESCUENTO
-    ) {
+    } else if (codigoIngresado !== CODIGO_DESCUENTO) {
       descuentoAplicado = 0;
       mensajeDescuento.textContent = "El código de descuento no es válido.";
     } else {
-      descuentoAplicado = PORCENTAJE_DESCUENTO;
-      codigoDescuento.value = codigoIngresado;
-      mensajeDescuento.textContent =
-        "Código aplicado. Tienes un 5% de descuento.";
+      const validacion = puedeUsarCuponUsuario(sesion?.usuario);
+      if (!validacion.permitido) {
+        descuentoAplicado = 0;
+        mensajeDescuento.textContent = validacion.motivo;
+      } else {
+        descuentoAplicado = PORCENTAJE_DESCUENTO;
+        codigoDescuento.value = codigoIngresado;
+        mensajeDescuento.textContent =
+          "Código aplicado. Tienes un 5% de descuento (uso único).";
+      }
     }
 
     mensajeDescuento.hidden = false;
@@ -490,6 +690,7 @@ function inicializarCanasta() {
   });
 
   renderizar();
+  sincronizarStockCatalogo();
 }
 
 inicializarCanasta();

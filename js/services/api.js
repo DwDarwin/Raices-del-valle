@@ -1,5 +1,4 @@
-// reemplazar por URL del backend desplegado
-
+import { obtenerToken } from "./auth.js";
 
 const API_BASE_URL = "https://raices-del-valle-api.onrender.com";
 
@@ -38,7 +37,7 @@ const MENSAJES_ERRORES = {
 };
 
 export async function apiRequest(url, opciones = {}) {
-    const token = localStorage.getItem("token");
+    const token = obtenerToken();
 
     let respuesta;
 

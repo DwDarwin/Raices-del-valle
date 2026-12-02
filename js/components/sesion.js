@@ -2,10 +2,7 @@ import {
     cerrarSesion,
     obtenerUsuario
 } from "../services/auth.js";
-import {
-    confirmarAccion,
-    mostrarNotificacion
-} from "../services/notificaciones.js";
+import { confirmarAccion } from "../services/notificaciones.js";
 
 let plantillaMenuCache = null;
 
@@ -139,10 +136,6 @@ async function inicializarSesion() {
                 return;
             }
 
-            if (accion === "cambiar-contrasena") {
-                window.location.href = `${urlBasePerfil}?tab=seguridad`;
-                return;
-            }
             if (accion === "ir-admin") {
                 window.location.href = new URL(
                     "../../pages/admin.html",
@@ -154,21 +147,14 @@ async function inicializarSesion() {
             if (accion === "cerrar-sesion") {
                 const confirmado = await confirmarAccion({
                     titulo: "Cerrar sesión",
-                    mensaje: "¿Deseas cerrar sesión?",
-                    textoAceptar: "Sí, cerrar sesión",
+                    mensaje: "¿Deseas salir de tu cuenta en este dispositivo?",
+                    textoAceptar: "Cerrar sesión",
                     textoCancelar: "Cancelar"
                 });
 
                 if (!confirmado) return;
 
                 cerrarSesion();
-
-                await mostrarNotificacion({
-                    tipo: "exito",
-                    titulo: "Sesión cerrada",
-                    mensaje: "Has cerrado sesión correctamente."
-                });
-
                 window.location.reload();
             }
         });

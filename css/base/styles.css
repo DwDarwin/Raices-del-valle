@@ -210,3 +210,13 @@ aside {
     width: 90%;
   }
 }
+
+/* Modo solo consulta de tienda cuando el usuario autenticado es ADMIN */
+html.modo-admin .carrito-contenedor,
+html.modo-admin .fav-btn,
+html.modo-admin .mobile-fav-link,
+html.modo-admin .card-add-btn,
+html.modo-admin .card-wishlist,
+html.modo-admin .purchase-actions {
+  display: none !important;
+}

@@ -10,14 +10,16 @@ input, button, textarea, select {
     display: grid;
     grid-template-columns: 55% 45%;
     height: 100vh;
-    font-family: var(--font-main, 'Poppins', sans-serif); 
+    overflow: hidden;
+    font-family: var(--font-main, 'Poppins', sans-serif);
 }
 
 .banner-izq {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 60px; 
+    height: 100vh;
+    padding: 60px;
     background-image: linear-gradient(
         0deg,
         rgba(16, 46, 34, 0.9) 0%,
@@ -27,6 +29,12 @@ input, button, textarea, select {
     background-size: cover;
     background-position: center;
     color: var(--color-white);
+}
+
+.banner-izq .brand {
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: none;
 }
 
 .banner-imagen blockquote {
@@ -39,23 +47,32 @@ input, button, textarea, select {
 .banner-imagen .text-peq {
     font-size: 11px;
     letter-spacing: 2px;
-    opacity: 0.8; 
+    opacity: 0.8;
 }
 
 .formulario-der {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 60px 100px; 
+    align-items: center;
+    height: 100vh;
+    padding: 40px 44px;
     background-color: var(--color-surface-light, #f6f1e7);
     color: var(--color-brand-primary, #102e22);
-    position: relative; 
+    position: relative;
+    overflow-y: auto;
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 550px;
+    margin: 0 auto;
 }
 
 .btnx {
     position: absolute;
-    top: 30px;
-    right: 40px;
+    top: 28px;
+    right: 36px;
     font-size: 20px;
     font-weight: bold;
     background: none;
@@ -68,7 +85,7 @@ input, button, textarea, select {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .linea-text-peq {
@@ -86,44 +103,57 @@ input, button, textarea, select {
 }
 
 .formulario-der h1 {
-    font-size: 38px;
+    font-size: 32px;
     font-weight: 700;
+    line-height: 1.15;
     margin-bottom: 8px;
 }
 
 .text-peq2-der {
-    font-size: 14px;
+    display: block;
+    font-size: 13.5px;
     color: #555;
-    margin-bottom: 30px;
+    margin-bottom: 26px;
 }
 
 .formulario form {
-    margin-bottom: 20px;
+    margin-bottom: 0;
 }
 
 .formulario label {
     font-size: 12px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     display: block;
 }
 
-.email1, .password-wrapper {
+.email1,
+.password-wrapper {
+    position: relative;
     width: 100%;
+    margin-bottom: 0;
 }
 
-.email1 input, .password-wrapper input {
+.email1 input,
+.password-wrapper input {
     width: 100%;
-    padding: 14px 16px;
+    height: 44px;
+    padding: 0 14px;
     border: 1px solid #d1d1d1;
-    border-radius: 6px;
+    border-radius: 0;
     outline: none;
     background-color: var(--color-white, #ffffff);
     font-size: 14px;
     font-family: inherit;
+    transition: border-color 0.2s ease;
 }
 
-.email1 input:focus, .password-wrapper input:focus {
+.password-wrapper input {
+    padding-right: 44px;
+}
+
+.email1 input:focus,
+.password-wrapper input:focus {
     border-color: var(--color-brand-accent, #e6a73d);
 }
 
@@ -131,26 +161,16 @@ input, button, textarea, select {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
-.forgot-link {
-    font-size: 11px;
-    color: var(--color-brand-earth, #a85736);
-    text-decoration: none;
-}
-
-.forgot-link:hover {
-    text-decoration: underline;
-}
-
-.password-wrapper {
-    position: relative;
+.label-wrapper label {
+    margin-bottom: 0;
 }
 
 .eye-btn {
     position: absolute;
-    right: 14px;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
     background: none;
@@ -158,77 +178,37 @@ input, button, textarea, select {
     cursor: pointer;
     font-size: 16px;
     color: #666;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
+/* Botón usa exclusivamente los estilos definidos en .btn y .btn-primary de styles.css */
 .btn-submit {
     width: 100%;
-    background-color: var(--color-brand-accent, #e6a73d);
+    border-radius: 0;
+    margin-top: 8px;
+}
+
+.btn-submit:disabled {
+    opacity: 0.72;
+    cursor: wait;
+}
+
+.auth-notice {
+    margin: 0 0 18px;
+    padding: 11px 14px;
+    background-color: #eef5f0;
+    border-left: 3px solid var(--color-brand-dark, #173e2d);
     color: var(--color-brand-primary, #102e22);
-    border: none;
-    font-weight: 600;
-    padding: 14px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    margin-top: 10px;
-}
-
-.btn-submit:hover {
-    background-color: #d19430;
-}
-
-.divider {
-    text-align: center;
-    margin: 30px 0;
-    position: relative;
-}
-
-.divider::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background-color: #d1d1d1;
-    z-index: 1;
-}
-
-.divider span {
-    background-color: var(--color-surface-light, #f6f1e7);
-    padding: 0 12px;
-    position: relative;
-    z-index: 2;
-    font-size: 11px;
-    color: #777;
-}
-
-.btn-google {
-    width: 100%;
-    background-color: var(--color-white, #ffffff);
-    color: var(--color-brand-primary, #102e22);
-    border: 1px solid #d1d1d1;
-    border-radius: 6px;
-    padding: 14px;
+    font-size: 13px;
     font-weight: 500;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn-google:hover {
-    background-color: #f0f0f0;
+    line-height: 1.4;
 }
 
 .register-prompt {
     text-align: center;
-    margin-top: 30px;
+    margin-top: 22px;
     font-size: 13px;
     color: #555;
 }
@@ -243,50 +223,116 @@ input, button, textarea, select {
     text-decoration: underline;
 }
 
-.email1 {
-    position: relative;
-    margin-bottom: 25px;
+.login-field {
+    margin-bottom: 10px;
 }
 
-.password-wrapper {
-    position: relative;
-    margin-bottom: 25px;
+.error-slot {
+    min-height: 22px;
+    margin-top: 6px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: flex-start;
 }
 
 .error-msg {
-    position: absolute;
-    bottom: -20px;
-    left: 0;
+    display: none;
+    position: static;
+    color: #c62828;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
 }
 
 @media screen and (max-width: 850px) {
-    
     .contenedorlogin {
-        grid-template-columns: 100%;
+        display: flex;
+        flex-direction: column;
         height: auto;
-        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
+        background-color: var(--color-surface-light, #f6f1e7);
     }
 
     .banner-izq {
-        min-height: 300px;
-        padding: 30px 24px;
-        background-image: var(--bg-hero-mobile-overlay, linear-gradient(0deg, rgba(16, 46, 34, 0.9) 0%, rgba(16, 46, 34, 0.3) 100%)), url("../../assets/img/fondo-login.png");
+        height: auto;
+        min-height: 68px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        background-image: linear-gradient(
+            90deg,
+            rgba(16, 46, 34, 0.96) 0%,
+            rgba(23, 62, 45, 0.92) 100%
+        ), url("../../assets/img/fondo-login.png");
+    }
+
+    .banner-imagen {
+        display: none;
     }
 
     .formulario-der {
-        padding: 40px 24px;
+        flex: 1;
+        height: auto;
+        justify-content: flex-start;
+        padding: 20px 16px 36px;
+        overflow-y: visible;
+    }
+
+    .auth-box {
+        max-width: 440px;
+        padding: 56px 20px 28px;
+    }
+
+    .linea {
+        margin-bottom: 8px;
     }
 
     .formulario-der h1 {
-        font-size: 28px;
+        font-size: 24px;
+        margin-bottom: 8px;
     }
-    
-    .banner-imagen blockquote {
-        font-size: 22px;
+
+    .text-peq2-der {
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 28px;
+    }
+
+    .login-field {
+        margin-bottom: 16px;
+    }
+
+    .error-slot {
+        min-height: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .error-msg {
+        margin-top: 6px;
+    }
+
+    .formulario-der .btn-submit {
+        width: 100%;
+        margin-top: 6px;
+    }
+
+    .register-prompt {
+        margin-top: 18px;
     }
 
     .btnx {
-        top: 20px;
-        right: 20px;
+        top: -52px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-white, #ffffff);
+        font-size: 18px;
+        z-index: 5;
     }
 }

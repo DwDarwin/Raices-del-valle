@@ -1,8 +1,9 @@
-import { confirmarAccion, mostrarNotificacion } from "../../services/notificaciones.js";
+import { confirmarAccion } from "../../services/notificaciones.js";
 import {
   cerrarSesion,
   obtenerUsuario,
 } from "../../services/auth.js";
+import { protegerRuta } from "../../services/Autorizacion.js";
 import { obtenerRutaProyecto } from "../../utils/rutas.js";
 import { el } from "./adminDomUtils.js";
 
@@ -72,35 +73,26 @@ export function inicializarNavegacionAdmin() {
 }
 
 export function inicializarSesionAdmin() {
+  if (!protegerRuta(["ADMIN"])) {
+    return false;
+  }
+
   const usuario = obtenerUsuario();
 
-  if (!usuario) {
-    window.location.href = new URL(
-      "pages/login.html",
-      obtenerRutaProyecto(),
-    ).href;
-
-    return false;
-  }
-
-  // Existe una sesión, pero no pertenece a un administrador.
-  if (usuario.rol !== "ADMIN") {
-    alert("No tienes permisos para acceder a esta página.");
-
-    window.location.href = obtenerRutaProyecto().href;
-
-    return false;
-  }
-
-  // información del administrador
-  const nombreCompleto = usuario.nombreCompleto || usuario.nombre;
+  // información del administrador en barra lateral y cabecera superior
+  const nombreCompleto = usuario.nombre || usuario.nombreCompleto;
 
   if (nombreCompleto) {
     const nombreEl = el("admin-user-name");
+    const nombreTopbarEl = el("topbar-admin-name");
     const avatarEl = el("admin-avatar");
 
     if (nombreEl) {
       nombreEl.textContent = nombreCompleto;
+    }
+
+    if (nombreTopbarEl) {
+      nombreTopbarEl.textContent = nombreCompleto;
     }
 
     if (avatarEl) {
@@ -122,20 +114,14 @@ export function inicializarSesionAdmin() {
 
       const confirmado = await confirmarAccion({
         titulo: "Cerrar sesión",
-        mensaje: "¿Deseas cerrar sesión?",
-        textoAceptar: "Sí, cerrar sesión",
+        mensaje: "¿Deseas salir del panel de administración?",
+        textoAceptar: "Cerrar sesión",
         textoCancelar: "Cancelar",
       });
 
       if (!confirmado) return;
 
       cerrarSesion();
-
-      await mostrarNotificacion({
-        tipo: "exito",
-        titulo: "Sesión cerrada",
-        mensaje: "Has cerrado sesión correctamente.",
-      });
 
       window.location.href = new URL(
         "pages/login.html",
