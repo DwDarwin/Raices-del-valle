@@ -1,204 +1,203 @@
-/* Modal general de notificaciones — Estilo tarjeta de confirmación */
+/* Modal compartido de confirmación / aviso — Diseño espacioso y sobrio */
 
 .modal-notificacion {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(92vw, 440px);
-    max-width: 440px;
-    max-height: fit-content;
-    padding: 0;
-    border: none;
-    background: transparent;
-    overflow: visible;
-    box-sizing: border-box;
-    color: #1F2924;
-    font-family: 'Poppins', sans-serif;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 490px);
+  max-width: 490px;
+  max-height: fit-content;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  box-sizing: border-box;
+  color: var(--color-brand-primary, #102e22);
+  font-family: var(--font-main, "Poppins", sans-serif);
 }
 
-/* Fondo con desenfoque */
+.modal-notificacion[open] {
+  animation: modalNotifFadeIn 0.2s ease-out;
+}
+
+@keyframes modalNotifFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .modal-notificacion::backdrop {
-    background: rgba(18, 24, 21, 0.72);
-    backdrop-filter: blur(4px);
+  background: rgba(16, 46, 34, 0.56);
+  backdrop-filter: blur(4px);
 }
 
-/* Contenedor principal tipo tarjeta */
+/* Tarjeta interna con mayor aire */
 .modal-notificacion .modal-facturacion-contenido {
-    background-color: #FDF6E8;
-    color: #1F2924;
-    padding: 32px 28px 28px;
-    border-radius: 2px;
-    border: 1px solid rgba(180, 130, 80, 0.16);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-    box-sizing: border-box;
+  background-color: var(--color-surface-light, #f6f1e7);
+  color: var(--color-brand-primary, #102e22);
+  padding: 40px 38px 34px;
+  border-radius: 2px;
+  border: 1px solid rgba(16, 46, 34, 0.12);
+  box-shadow: 0 28px 64px rgba(10, 26, 19, 0.28);
+  box-sizing: border-box;
+  text-align: center;
 }
 
-/* Icono circular superior */
+/* Ícono circular superior */
 .modal-notificacion .modal-icono {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 50%;
-    margin: 0 auto 14px;
-    flex-shrink: 0;
-    font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  flex-shrink: 0;
+  font-size: 1.55rem;
 }
 
-/* Tipos de notificación */
 .modal-notificacion .modal-icono:has(.bx-check) {
-    background: rgba(22, 163, 74, 0.16);
-    color: #15803D;
+  background: rgba(23, 62, 45, 0.12);
+  color: var(--color-brand-dark, #173e2d);
 }
 
 .modal-notificacion .modal-icono:has(.bx-x) {
-    background: rgba(220, 38, 38, 0.14);
-    color: #B91C1C;
+  background: rgba(185, 28, 28, 0.12);
+  color: #b91c1c;
 }
 
 .modal-notificacion .modal-icono:has(.bx-error-circle) {
-    background: rgba(217, 119, 6, 0.16);
-    color: #B45309;
+  background: rgba(168, 87, 54, 0.14);
+  color: var(--color-brand-earth, #a85736);
 }
 
 .modal-notificacion .modal-icono:has(.bx-info-circle),
 .modal-notificacion .modal-icono:has(.bx-help-circle) {
-    background: rgba(37, 99, 235, 0.14);
-    color: #1D4ED8;
+  background: rgba(230, 167, 61, 0.2);
+  color: var(--color-brand-primary, #102e22);
 }
 
-/* Etiqueta superior  */
+/* Etiqueta superior */
 .modal-notificacion .orden-etiqueta {
-    display: block;
-    width: 100%;
-    text-align: center;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #C86D3B;
-    margin-bottom: 6px;
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brand-earth, #a85736);
+  margin-bottom: 10px;
 }
-
 
 .modal-notificacion h2 {
-    width: 100%;
-    text-align: center;
-    font-family: 'Poppins', sans-serif;
-    font-size: 1.35rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: #18201C;
-    margin: 0 0 8px;
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-main, "Poppins", sans-serif);
+  font-size: 1.42rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-brand-primary, #102e22);
+  margin: 0 0 12px;
 }
 
 .modal-notificacion .modal-descripcion {
-    width: 100%;
-    text-align: center;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    color: #525B56;
-    margin: 0 0 20px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  font-family: var(--font-main, "Poppins", sans-serif);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #4b5550;
+  margin: 0 auto 30px;
 }
 
-.modal-notificacion .notificacion-detalle,
-.modal-notificacion .modal-resumen {
-    border-top: 1px solid #EAE0CE;
-    border-bottom: 1px solid #EAE0CE;
-    padding: 16px 0;
-    margin: 16px 0 22px;
-    font-size: 0.85rem;
-}
-
-.modal-notificacion .notificacion-fila {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    padding: 6px 0;
-}
-
-.modal-notificacion .notificacion-etiqueta-dato {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #6B726E;
-}
-
-.modal-notificacion .notificacion-valor-dato {
-    font-weight: 700;
-    color: #18201C;
-    text-align: right;
-}
-
-/* Acciones y botones rectangulares  */
+/* Botonera espaciosa */
 .notificacion-acciones {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
 }
 
 .notificacion-acciones button {
-    min-width: 115px;
-    padding: 12px 20px;
-    font-family: 'Poppins', sans-serif;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  min-width: 132px;
+  min-height: 46px;
+  padding: 12px 24px;
+  font-family: var(--font-main, "Poppins", sans-serif);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
 }
 
 .notificacion-acciones [hidden] {
-    display: none;
+  display: none;
 }
 
-/* Botón principal rectangular */
+/* Botón principal */
 .modal-notificacion .notificacion-acciones .canasta-boton {
-    flex: 1;
-    border-radius: 0;
-    border: none;
-    background-color: #E39E2B;
-    color: #18201C;
+  flex: 1;
+  border-radius: 0;
+  border: 1px solid var(--color-brand-accent, #e6a73d);
+  background-color: var(--color-brand-accent, #e6a73d);
+  color: var(--color-brand-primary, #102e22);
 }
 
 .modal-notificacion .notificacion-acciones .canasta-boton:hover {
-    background-color: #D28E1E;
+  background-color: #d19430;
+  border-color: #d19430;
 }
 
 .modal-notificacion .notificacion-acciones .canasta-boton:active {
-    transform: translateY(1px);
+  transform: translateY(1px);
 }
 
 /* Botón secundario */
 .modal-notificacion .notificacion-acciones button:not(.canasta-boton) {
-    border-radius: 0;
-    background-color: transparent;
-    color: #37413C;
-    border: 1px solid #D8CCB8;
+  flex: 1;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--color-brand-primary, #102e22);
+  border: 1px solid rgba(16, 46, 34, 0.24);
 }
 
 .modal-notificacion .notificacion-acciones button:not(.canasta-boton):hover {
-    background-color: #F4E9D4;
+  background-color: rgba(16, 46, 34, 0.06);
+  border-color: rgba(16, 46, 34, 0.42);
 }
 
-
 @media (max-width: 480px) {
-    .modal-notificacion .modal-facturacion-contenido {
-        padding: 26px 20px 22px;
-    }
+  .modal-notificacion .modal-facturacion-contenido {
+    padding: 32px 24px 26px;
+  }
 
-    .notificacion-acciones {
-        flex-direction: column;
-    }
+  .modal-notificacion h2 {
+    font-size: 1.25rem;
+  }
 
-    .notificacion-acciones button {
-        width: 100%;
-    }
+  .modal-notificacion .modal-descripcion {
+    font-size: 0.88rem;
+    margin-bottom: 24px;
+  }
+
+  .notificacion-acciones {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .notificacion-acciones button {
+    width: 100%;
+  }
 }

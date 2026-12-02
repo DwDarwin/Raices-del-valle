@@ -1,5 +1,5 @@
-
 let colaNotificaciones = Promise.resolve();
+let promesaCargaModal = null;
 
 const CONFIGURACION_TIPOS = {
   exito: {
@@ -24,7 +24,56 @@ const CONFIGURACION_TIPOS = {
   },
 };
 
-function abrirNotificacion(configuracion) {
+function asegurarEstilosNotificacion() {
+  const yaCargado = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"]'),
+  ).some((link) => link.href.includes("notificaciones.css"));
+
+  if (yaCargado) return;
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = new URL(
+    "../../css/components/notificaciones.css",
+    import.meta.url,
+  ).href;
+  document.head.appendChild(link);
+}
+
+async function asegurarModalNotificacion() {
+  asegurarEstilosNotificacion();
+
+  if (document.getElementById("modalNotificacion")) {
+    return;
+  }
+
+  if (!promesaCargaModal) {
+    promesaCargaModal = (async () => {
+      let contenedor = document.getElementById("notificaciones-container");
+      if (!contenedor) {
+        contenedor = document.createElement("div");
+        contenedor.id = "notificaciones-container";
+        document.body.appendChild(contenedor);
+      }
+
+      const url = new URL("../../pages/notificaciones.html", import.meta.url);
+      const respuesta = await fetch(url);
+      if (!respuesta.ok) {
+        throw new Error("No se pudo cargar el modal de notificaciones.");
+      }
+
+      contenedor.innerHTML = await respuesta.text();
+    })().finally(() => {
+      promesaCargaModal = null;
+    });
+  }
+
+  await promesaCargaModal;
+}
+
+async function abrirNotificacion(configuracion) {
+  await asegurarModalNotificacion();
+
   return new Promise((resolve, reject) => {
     const modal = document.getElementById("modalNotificacion");
 
@@ -37,7 +86,7 @@ function abrirNotificacion(configuracion) {
       cancelar: document.getElementById("notificacionCancelar"),
     };
 
-    if (!modal || Object.values(elementos).some(e => !e)) {
+    if (!modal || Object.values(elementos).some((elemento) => !elemento)) {
       reject(new Error("No se encontró el modal de notificaciones."));
       return;
     }
@@ -49,26 +98,24 @@ function abrirNotificacion(configuracion) {
     const estilo = CONFIGURACION_TIPOS[tipo];
 
     elementos.icono.className = estilo.icono;
-    elementos.etiqueta.textContent =
-      configuracion.etiqueta || estilo.etiqueta;
-    elementos.titulo.textContent =
-      configuracion.titulo || "Notificación";
-    elementos.mensaje.textContent =
-      configuracion.mensaje || "";
+    elementos.etiqueta.textContent = configuracion.etiqueta || estilo.etiqueta;
+    elementos.titulo.textContent = configuracion.titulo || "Notificación";
+    elementos.mensaje.textContent = configuracion.mensaje || "";
 
-    elementos.aceptar.textContent =
-      configuracion.textoAceptar || "Aceptar";
-
+    elementos.aceptar.textContent = configuracion.textoAceptar || "Aceptar";
     elementos.cancelar.hidden = !configuracion.confirmacion;
-    elementos.cancelar.textContent =
-      configuracion.textoCancelar || "Cancelar";
+    elementos.cancelar.textContent = configuracion.textoCancelar || "Cancelar";
 
-    const finalizar = (resultado) => {
+    const limpiar = () => {
       modal.removeEventListener("close", alCerrar);
       elementos.aceptar.removeEventListener("click", aceptar);
       elementos.cancelar.removeEventListener("click", cancelar);
       modal.removeEventListener("cancel", alCancelar);
+      modal.removeEventListener("click", alClickBackdrop);
+    };
 
+    const finalizar = (resultado) => {
+      limpiar();
       resolve(resultado);
     };
 
@@ -83,18 +130,22 @@ function abrirNotificacion(configuracion) {
       modal.returnValue = "cancelar";
     };
 
+    const alClickBackdrop = (evento) => {
+      if (evento.target === modal) {
+        modal.close(configuracion.confirmacion ? "cancelar" : "aceptar");
+      }
+    };
+
     modal.addEventListener("close", alCerrar);
     elementos.aceptar.addEventListener("click", aceptar);
     elementos.cancelar.addEventListener("click", cancelar);
     modal.addEventListener("cancel", alCancelar);
+    modal.addEventListener("click", alClickBackdrop);
 
     try {
       modal.showModal();
     } catch (error) {
-      modal.removeEventListener("close", alCerrar);
-      elementos.aceptar.removeEventListener("click", aceptar);
-      elementos.cancelar.removeEventListener("click", cancelar);
-      modal.removeEventListener("cancel", alCancelar);
+      limpiar();
       reject(error);
     }
   });
@@ -102,7 +153,7 @@ function abrirNotificacion(configuracion) {
 
 function encolarNotificacion(configuracion) {
   const tarea = colaNotificaciones.then(() =>
-    abrirNotificacion(configuracion)
+    abrirNotificacion(configuracion),
   );
 
   colaNotificaciones = tarea.catch(() => {});
