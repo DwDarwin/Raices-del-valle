@@ -5,6 +5,7 @@ import { inicializarMenuMovil } from "./components/menuMobile.js";
 import { inicializarSuscripcion } from "./components/suscriptionModal.js";
 import { configurarRutasNavegacion } from "./utils/rutas.js";
 import { inicializarBuscador } from "./components/buscador.js";
+import { inicializarFavoritosHeader } from "./components/favoritosHeader.js";
 
 
 async function loadComponent(containerId, fileName) {
@@ -34,6 +35,7 @@ async function initializeApp() {
 
     configurarRutasNavegacion(document);
     inicializarMenuMovil(document);
+    inicializarFavoritosHeader(document);
     inicializarCarrito();
     inicializarHome(document);
     inicializarBuscador();
