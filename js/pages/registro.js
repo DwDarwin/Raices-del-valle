@@ -10,10 +10,14 @@ import {
   soloDigitos,
 } from "../utils/validaciones.js";
 
-const LONGITUD_MIN_DOCUMENTO = 8;
-const LONGITUD_MAX_DOCUMENTO = 15;
-const LONGITUD_TELEFONO = 10;
-const LONGITUD_MIN_CONTRASENA = 8;
+const REGLAS_REGISTRO = {
+  minDocumento: 8,
+  maxDocumento: 15,
+  longitudTelefono: 10,
+  minContrasena: 8,
+};
+
+/* ---------- 1. Carga de fragmento de notificaciones ---------- */
 
 async function cargarNotificaciones() {
   const contenedor = document.getElementById("notificaciones-container");
@@ -29,43 +33,106 @@ async function cargarNotificaciones() {
   contenedor.innerHTML = await respuesta.text();
 }
 
-await cargarNotificaciones();
-configurarRutasNavegacion(document);
+/* ---------- 2. Validadores puros (sin acceso al DOM) ---------- */
 
-const formRegistro = document.getElementById("registroForm");
-const inputNombre = document.getElementById("nombre");
-const inputDocumento = document.getElementById("documento");
-const inputTelefono = document.getElementById("telefono");
-const inputEmail = document.getElementById("email");
-const inputPassword = document.getElementById("password");
-const inputConfirmPassword = document.getElementById("confirmPassword");
-const inputTerminos = document.getElementById("terminos");
-const btnEnviarRegistro = document.getElementById("btnEnviarRegistro");
-
-const errorGeneral = document.getElementById("errorGeneralRegistro");
-const erroresCampos = {
-  nombre: document.getElementById("errorNombre"),
-  documento: document.getElementById("errorDocumento"),
-  telefono: document.getElementById("errorTelefono"),
-  email: document.getElementById("errorEmail"),
-  password: document.getElementById("errorPassword"),
-  confirmPassword: document.getElementById("errorConfirmPassword"),
-  terminos: document.getElementById("errorTerminos"),
-};
-
-function mostrarErrorGeneral(mensaje) {
-  if (!errorGeneral) return;
-  if (!mensaje) {
-    errorGeneral.textContent = "";
-    errorGeneral.hidden = true;
-    return;
-  }
-  errorGeneral.textContent = mensaje;
-  errorGeneral.hidden = false;
+function validarNombre(valor) {
+  if (!valor) return "Ingresa tu nombre completo.";
+  if (/\d/.test(valor)) return "El nombre no admite números.";
+  if (!nombreSinNumeros(valor)) return "Ingresa nombre y apellido.";
+  return "";
 }
 
-function mostrarErrorCampo(clave, input, mensaje) {
-  const span = erroresCampos[clave];
+function validarDocumento(valor) {
+  if (!valor) return "Campo obligatorio.";
+  if (!/^\d+$/.test(valor)) return "Solo dígitos numéricos.";
+  if (
+    valor.length < REGLAS_REGISTRO.minDocumento ||
+    valor.length > REGLAS_REGISTRO.maxDocumento
+  ) {
+    return `${REGLAS_REGISTRO.minDocumento} a ${REGLAS_REGISTRO.maxDocumento} dígitos.`;
+  }
+  return "";
+}
+
+function validarTelefono(valor) {
+  if (!valor) return "Campo obligatorio.";
+  if (!/^\d{10}$/.test(valor)) {
+    return `Exactamente ${REGLAS_REGISTRO.longitudTelefono} dígitos.`;
+  }
+  return "";
+}
+
+function validarCorreo(valor) {
+  if (!valor) return "Ingresa tu correo electrónico.";
+  if (!correoValido(valor)) return "Correo o dominio inválido.";
+  return "";
+}
+
+function validarContrasena(valor) {
+  if (!valor) return "Campo obligatorio.";
+  if (valor.length < REGLAS_REGISTRO.minContrasena) {
+    return `Mínimo ${REGLAS_REGISTRO.minContrasena} caracteres.`;
+  }
+  return "";
+}
+
+function validarConfirmacion(contrasena, confirmacion) {
+  if (!confirmacion) return "Confirma tu contraseña.";
+  if (contrasena !== confirmacion) return "No coinciden.";
+  return "";
+}
+
+function validarTerminos(aceptado) {
+  return aceptado ? "" : "Debes aceptar los términos y la política de datos.";
+}
+
+function validarDatosRegistro(datos) {
+  return {
+    nombre: validarNombre(datos.nombre),
+    documento: validarDocumento(datos.documento),
+    telefono: validarTelefono(datos.telefono),
+    email: validarCorreo(datos.correo),
+    password: validarContrasena(datos.contrasena),
+    confirmPassword: validarConfirmacion(
+      datos.contrasena,
+      datos.confirmPassword,
+    ),
+    terminos: validarTerminos(datos.terminos),
+  };
+}
+
+/* ---------- 3. Renderizado de errores en el DOM ---------- */
+
+function obtenerReferenciasDOM() {
+  return {
+    form: document.getElementById("registroForm"),
+    btnEnviar: document.getElementById("btnEnviarRegistro"),
+    btnOjo: document.getElementById("togglePasswordBtn"),
+    inputs: {
+      nombre: document.getElementById("nombre"),
+      documento: document.getElementById("documento"),
+      telefono: document.getElementById("telefono"),
+      email: document.getElementById("email"),
+      password: document.getElementById("password"),
+      confirmPassword: document.getElementById("confirmPassword"),
+      terminos: document.getElementById("terminos"),
+    },
+    errores: {
+      nombre: document.getElementById("errorNombre"),
+      documento: document.getElementById("errorDocumento"),
+      telefono: document.getElementById("errorTelefono"),
+      email: document.getElementById("errorEmail"),
+      password: document.getElementById("errorPassword"),
+      confirmPassword: document.getElementById("errorConfirmPassword"),
+      terminos: document.getElementById("errorTerminos"),
+    },
+  };
+}
+
+function mostrarErrorCampo(dom, clave, mensaje) {
+  const span = dom.errores[clave];
+  const input = clave === "terminos" ? null : dom.inputs[clave];
+
   if (span) {
     span.textContent = mensaje || "";
     span.classList.toggle("visible", Boolean(mensaje));
@@ -75,237 +142,161 @@ function mostrarErrorCampo(clave, input, mensaje) {
   }
 }
 
-function limpiarTodosLosErrores() {
-  mostrarErrorGeneral("");
-  mostrarErrorCampo("nombre", inputNombre, "");
-  mostrarErrorCampo("documento", inputDocumento, "");
-  mostrarErrorCampo("telefono", inputTelefono, "");
-  mostrarErrorCampo("email", inputEmail, "");
-  mostrarErrorCampo("password", inputPassword, "");
-  mostrarErrorCampo("confirmPassword", inputConfirmPassword, "");
-  mostrarErrorCampo("terminos", null, "");
+function limpiarTodosLosErrores(dom) {
+  Object.keys(dom.errores).forEach((clave) =>
+    mostrarErrorCampo(dom, clave, ""),
+  );
 }
 
-/* ---------- Restricciones en tiempo real al escribir o pegar ---------- */
-
-inputNombre?.addEventListener("input", () => {
-  const sinNumeros = inputNombre.value.replace(/\d/g, "");
-  if (sinNumeros !== inputNombre.value) {
-    inputNombre.value = sinNumeros;
-    mostrarErrorCampo(
-      "nombre",
-      inputNombre,
-      "El nombre no puede contener números.",
-    );
-  } else {
-    mostrarErrorCampo("nombre", inputNombre, "");
-  }
-  mostrarErrorGeneral("");
-});
-
-inputDocumento?.addEventListener("input", () => {
-  const limpio = soloDigitos(inputDocumento.value, LONGITUD_MAX_DOCUMENTO);
-  if (limpio !== inputDocumento.value) {
-    inputDocumento.value = limpio;
-    mostrarErrorCampo(
-      "documento",
-      inputDocumento,
-      `El documento solo acepta números (máximo ${LONGITUD_MAX_DOCUMENTO} dígitos).`,
-    );
-  } else {
-    mostrarErrorCampo("documento", inputDocumento, "");
-  }
-  mostrarErrorGeneral("");
-});
-
-inputTelefono?.addEventListener("input", () => {
-  const limpio = soloDigitos(inputTelefono.value, LONGITUD_TELEFONO);
-  if (limpio !== inputTelefono.value) {
-    inputTelefono.value = limpio;
-    mostrarErrorCampo(
-      "telefono",
-      inputTelefono,
-      `El teléfono solo acepta números (máximo ${LONGITUD_TELEFONO} dígitos).`,
-    );
-  } else {
-    mostrarErrorCampo("telefono", inputTelefono, "");
-  }
-  mostrarErrorGeneral("");
-});
-
-inputEmail?.addEventListener("input", () => {
-  mostrarErrorCampo("email", inputEmail, "");
-  mostrarErrorGeneral("");
-});
-
-inputPassword?.addEventListener("input", () => {
-  mostrarErrorCampo("password", inputPassword, "");
-  mostrarErrorGeneral("");
-});
-
-inputConfirmPassword?.addEventListener("input", () => {
-  mostrarErrorCampo("confirmPassword", inputConfirmPassword, "");
-  mostrarErrorGeneral("");
-});
-
-inputTerminos?.addEventListener("change", () => {
-  mostrarErrorCampo("terminos", null, "");
-  mostrarErrorGeneral("");
-});
-
-/* ---------- Validación completa del formulario ---------- */
-
-function validarFormularioRegistro() {
-  limpiarTodosLosErrores();
-
-  const valNombre = inputNombre.value.trim().replace(/\s+/g, " ");
-  const valDocumento = inputDocumento.value.trim();
-  const valTelefono = inputTelefono.value.trim();
-  const valEmail = inputEmail.value.trim().toLowerCase();
-  const valPassword = inputPassword.value.trim();
-  const valConfirmPassword = inputConfirmPassword.value.trim();
-
-  const errores = [];
-
-  if (!valNombre) {
-    const msg = "Ingresa tu nombre completo.";
-    mostrarErrorCampo("nombre", inputNombre, msg);
-    errores.push(msg);
-  } else if (/\d/.test(valNombre)) {
-    const msg = "El nombre no debe contener números.";
-    mostrarErrorCampo("nombre", inputNombre, msg);
-    errores.push(msg);
-  } else if (!nombreSinNumeros(valNombre)) {
-    const msg =
-      "Ingresa nombre y apellido válidos usando solo letras y espacios.";
-    mostrarErrorCampo("nombre", inputNombre, msg);
-    errores.push(msg);
-  }
-
-  if (!valDocumento) {
-    const msg = "Ingresa tu documento de identidad.";
-    mostrarErrorCampo("documento", inputDocumento, msg);
-    errores.push(msg);
-  } else if (!/^\d+$/.test(valDocumento)) {
-    const msg = "El documento solo debe contener dígitos numéricos.";
-    mostrarErrorCampo("documento", inputDocumento, msg);
-    errores.push(msg);
-  } else if (
-    valDocumento.length < LONGITUD_MIN_DOCUMENTO ||
-    valDocumento.length > LONGITUD_MAX_DOCUMENTO
-  ) {
-    const msg = `El documento debe tener entre ${LONGITUD_MIN_DOCUMENTO} y ${LONGITUD_MAX_DOCUMENTO} dígitos.`;
-    mostrarErrorCampo("documento", inputDocumento, msg);
-    errores.push(msg);
-  }
-
-  if (!valTelefono) {
-    const msg = "Ingresa tu número de teléfono o celular.";
-    mostrarErrorCampo("telefono", inputTelefono, msg);
-    errores.push(msg);
-  } else if (!/^\d{10}$/.test(valTelefono)) {
-    const msg = `El teléfono debe contener exactamente ${LONGITUD_TELEFONO} dígitos numéricos.`;
-    mostrarErrorCampo("telefono", inputTelefono, msg);
-    errores.push(msg);
-  }
-
-  if (!valEmail) {
-    const msg = "Ingresa tu correo electrónico.";
-    mostrarErrorCampo("email", inputEmail, msg);
-    errores.push(msg);
-  } else if (!correoValido(valEmail)) {
-    const msg =
-      "Ingresa un correo electrónico válido con un dominio correcto (ej. nombre@gmail.com).";
-    mostrarErrorCampo("email", inputEmail, msg);
-    errores.push(msg);
-  }
-
-  if (!valPassword) {
-    const msg = "Ingresa una contraseña.";
-    mostrarErrorCampo("password", inputPassword, msg);
-    errores.push(msg);
-  } else if (valPassword.length < LONGITUD_MIN_CONTRASENA) {
-    const msg = `La contraseña debe tener al menos ${LONGITUD_MIN_CONTRASENA} caracteres.`;
-    mostrarErrorCampo("password", inputPassword, msg);
-    errores.push(msg);
-  }
-
-  if (!valConfirmPassword) {
-    const msg = "Confirma tu contraseña.";
-    mostrarErrorCampo("confirmPassword", inputConfirmPassword, msg);
-    errores.push(msg);
-  } else if (valPassword !== valConfirmPassword) {
-    const msg = "Las contraseñas no coinciden.";
-    mostrarErrorCampo("confirmPassword", inputConfirmPassword, msg);
-    errores.push(msg);
-  }
-
-  if (!inputTerminos?.checked) {
-    const msg =
-      "Debes aceptar la política de tratamiento de datos y los términos de uso.";
-    mostrarErrorCampo("terminos", null, msg);
-    errores.push(msg);
-  }
-
-  if (errores.length > 0) {
-    mostrarErrorGeneral(errores[0]);
-    return null;
-  }
-
+function leerValoresFormulario(inputs) {
   return {
-    nombre: valNombre,
-    documento: valDocumento,
-    telefono: valTelefono,
-    correo: valEmail,
-    contrasena: valPassword,
+    nombre: inputs.nombre.value.trim().replace(/\s+/g, " "),
+    documento: inputs.documento.value.trim(),
+    telefono: inputs.telefono.value.trim(),
+    correo: inputs.email.value.trim().toLowerCase(),
+    contrasena: inputs.password.value.trim(),
+    confirmPassword: inputs.confirmPassword.value.trim(),
+    terminos: Boolean(inputs.terminos?.checked),
   };
 }
 
-if (formRegistro) {
-  formRegistro.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
+/* ---------- 4. Interacción y envío al backend ---------- */
 
-    const datosRegistro = validarFormularioRegistro();
-    if (!datosRegistro) return;
+function vincularRestriccionesEnVivo(dom) {
+  const { inputs } = dom;
 
-    if (btnEnviarRegistro) btnEnviarRegistro.disabled = true;
-
-    try {
-      await apiRequest(API_ENDPOINTS.registro, {
-        method: "POST",
-        body: JSON.stringify(datosRegistro),
-      });
-
-      await mostrarNotificacion({
-        tipo: "exito",
-        titulo: "¡Registro exitoso!",
-        mensaje:
-          "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.",
-      });
-
-      formRegistro.reset();
-      limpiarTodosLosErrores();
-
-      window.location.href = new URL(
-        "pages/login.html",
-        obtenerRutaProyecto(),
-      ).href;
-    } catch (error) {
-      mostrarErrorGeneral(
-        error.message ||
-          "No se pudo completar el registro. Verifica tus datos e inténtalo nuevamente.",
-      );
-    } finally {
-      if (btnEnviarRegistro) btnEnviarRegistro.disabled = false;
+  inputs.nombre?.addEventListener("input", () => {
+    const sinNumeros = inputs.nombre.value.replace(/\d/g, "");
+    if (sinNumeros !== inputs.nombre.value) {
+      inputs.nombre.value = sinNumeros;
+      mostrarErrorCampo(dom, "nombre", "El nombre no admite números.");
+    } else {
+      mostrarErrorCampo(dom, "nombre", "");
     }
   });
-}
 
-const btnOjo = document.getElementById("togglePasswordBtn");
+  inputs.documento?.addEventListener("input", () => {
+    const limpio = soloDigitos(
+      inputs.documento.value,
+      REGLAS_REGISTRO.maxDocumento,
+    );
+    if (limpio !== inputs.documento.value) {
+      inputs.documento.value = limpio;
+      mostrarErrorCampo(
+        dom,
+        "documento",
+        `Solo números (máx. ${REGLAS_REGISTRO.maxDocumento}).`,
+      );
+    } else {
+      mostrarErrorCampo(dom, "documento", "");
+    }
+  });
 
-if (btnOjo && inputPassword) {
-  btnOjo.addEventListener("click", () => {
-    inputPassword.type =
-      inputPassword.type === "password" ? "text" : "password";
+  inputs.telefono?.addEventListener("input", () => {
+    const limpio = soloDigitos(
+      inputs.telefono.value,
+      REGLAS_REGISTRO.longitudTelefono,
+    );
+    if (limpio !== inputs.telefono.value) {
+      inputs.telefono.value = limpio;
+      mostrarErrorCampo(
+        dom,
+        "telefono",
+        `Solo números (máx. ${REGLAS_REGISTRO.longitudTelefono}).`,
+      );
+    } else {
+      mostrarErrorCampo(dom, "telefono", "");
+    }
+  });
+
+  ["email", "password", "confirmPassword"].forEach((clave) => {
+    inputs[clave]?.addEventListener("input", () => {
+      mostrarErrorCampo(dom, clave, "");
+    });
+  });
+
+  inputs.terminos?.addEventListener("change", () => {
+    mostrarErrorCampo(dom, "terminos", "");
   });
 }
+
+function vincularToggleContrasena(dom) {
+  if (!dom.btnOjo || !dom.inputs.password) return;
+
+  dom.btnOjo.addEventListener("click", () => {
+    dom.inputs.password.type =
+      dom.inputs.password.type === "password" ? "text" : "password";
+  });
+}
+
+async function manejarEnvioRegistro(dom, evento) {
+  evento.preventDefault();
+  limpiarTodosLosErrores(dom);
+
+  const valores = leerValoresFormulario(dom.inputs);
+  const resultados = validarDatosRegistro(valores);
+
+  let hayErrores = false;
+  Object.entries(resultados).forEach(([clave, mensaje]) => {
+    if (mensaje) {
+      hayErrores = true;
+      mostrarErrorCampo(dom, clave, mensaje);
+    }
+  });
+
+  if (hayErrores) return;
+
+  if (dom.btnEnviar) dom.btnEnviar.disabled = true;
+
+  try {
+    await apiRequest(API_ENDPOINTS.registro, {
+      method: "POST",
+      body: JSON.stringify({
+        nombre: valores.nombre,
+        documento: valores.documento,
+        telefono: valores.telefono,
+        correo: valores.correo,
+        contrasena: valores.contrasena,
+      }),
+    });
+
+    await mostrarNotificacion({
+      tipo: "exito",
+      titulo: "¡Registro exitoso!",
+      mensaje:
+        "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.",
+    });
+
+    dom.form.reset();
+    limpiarTodosLosErrores(dom);
+
+    window.location.href = new URL(
+      "pages/login.html",
+      obtenerRutaProyecto(),
+    ).href;
+  } catch (error) {
+    await mostrarNotificacion({
+      tipo: "error",
+      titulo: "No se pudo completar el registro",
+      mensaje: error.message,
+    });
+  } finally {
+    if (dom.btnEnviar) dom.btnEnviar.disabled = false;
+  }
+}
+
+async function inicializarRegistro() {
+  await cargarNotificaciones();
+  configurarRutasNavegacion(document);
+
+  const dom = obtenerReferenciasDOM();
+  if (!dom.form) return;
+
+  vincularRestriccionesEnVivo(dom);
+  vincularToggleContrasena(dom);
+  dom.form.addEventListener("submit", (evento) =>
+    manejarEnvioRegistro(dom, evento),
+  );
+}
+
+inicializarRegistro();
