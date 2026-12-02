@@ -45,7 +45,8 @@ export async function inicializarHome(documento) {
       category: producto.categoria,
       price: Number(producto.precio),
       unit: producto.unidadVenta,
-      image: producto.imagen
+      image: producto.imagen,
+      stock: Number(producto.stock) || 0,
     }));
 
     // Renderizar tarjetas
