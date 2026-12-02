@@ -31,6 +31,12 @@ input, button, textarea, select {
     color: var(--color-white);
 }
 
+.banner-izq .brand {
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: none;
+}
+
 .banner-imagen blockquote {
     font-size: 32px;
     font-weight: 500;
@@ -184,6 +190,22 @@ input, button, textarea, select {
     margin-top: 8px;
 }
 
+.btn-submit:disabled {
+    opacity: 0.72;
+    cursor: wait;
+}
+
+.auth-notice {
+    margin: 0 0 18px;
+    padding: 11px 14px;
+    background-color: #eef5f0;
+    border-left: 3px solid var(--color-brand-dark, #173e2d);
+    color: var(--color-brand-primary, #102e22);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
 .register-prompt {
     text-align: center;
     margin-top: 22px;
@@ -224,35 +246,93 @@ input, button, textarea, select {
 
 @media screen and (max-width: 850px) {
     .contenedorlogin {
-        grid-template-columns: 100%;
+        display: flex;
+        flex-direction: column;
         height: auto;
-        min-height: 100vh;
+        min-height: 100dvh;
         overflow: visible;
+        background-color: var(--color-surface-light, #f6f1e7);
     }
 
     .banner-izq {
         height: auto;
-        min-height: 260px;
-        padding: 30px 24px;
-        background-image: var(--bg-hero-mobile-overlay, linear-gradient(0deg, rgba(16, 46, 34, 0.9) 0%, rgba(16, 46, 34, 0.3) 100%)), url("../../assets/img/fondo-login.png");
+        min-height: 68px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        background-image: linear-gradient(
+            90deg,
+            rgba(16, 46, 34, 0.96) 0%,
+            rgba(23, 62, 45, 0.92) 100%
+        ), url("../../assets/img/fondo-login.png");
+    }
+
+    .banner-imagen {
+        display: none;
     }
 
     .formulario-der {
+        flex: 1;
         height: auto;
-        padding: 40px 24px;
+        justify-content: flex-start;
+        padding: 20px 16px 36px;
         overflow-y: visible;
     }
 
-    .formulario-der h1 {
-        font-size: 28px;
+    .auth-box {
+        max-width: 440px;
+        padding: 56px 20px 28px;
     }
 
-    .banner-imagen blockquote {
-        font-size: 22px;
+    .linea {
+        margin-bottom: 8px;
+    }
+
+    .formulario-der h1 {
+        font-size: 24px;
+        margin-bottom: 8px;
+    }
+
+    .text-peq2-der {
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 28px;
+    }
+
+    .login-field {
+        margin-bottom: 16px;
+    }
+
+    .error-slot {
+        min-height: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+
+    .error-msg {
+        margin-top: 6px;
+    }
+
+    .formulario-der .btn-submit {
+        width: 100%;
+        margin-top: 6px;
+    }
+
+    .register-prompt {
+        margin-top: 18px;
     }
 
     .btnx {
-        top: 20px;
-        right: 20px;
+        top: -52px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-white, #ffffff);
+        font-size: 18px;
+        z-index: 5;
     }
 }

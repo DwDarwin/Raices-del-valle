@@ -19,13 +19,12 @@
 
     <link rel="stylesheet" href="../css/base/styles.css">
     <link rel="stylesheet" href="../css/pages/login.css">
-    <link rel="stylesheet" href="../css/components/notificaciones.css">
 </head>
 
 <body>
     <main class="contenedorlogin">
         <section class="banner-izq">
-            <div class="brand">
+            <a href="#" data-ruta="" class="brand" aria-label="Raíces del Valle, ir al inicio">
                 <div class="brand-mark light">
                     <i class='bx bx-leaf bx-sm'></i>
                 </div>
@@ -33,7 +32,7 @@
                     Raíces
                     <small>del Valle</small>
                 </div>
-            </div>
+            </a>
             <div class="banner-imagen">
                 <blockquote>
                     "Cuando conoces el origen cada alimento sabe mejor."
@@ -52,6 +51,7 @@
 
                 <h1>Bienvenido de nuevo.</h1>
                 <span class="text-peq2-der">Ingresa para seguir tus pedidos y guardar tus productos favoritos</span>
+                <p id="loginNotice" class="auth-notice" role="status" hidden></p>
 
                 <div class="formulario">
                     <form id="loginForm" novalidate>
@@ -100,7 +100,6 @@
         </section>
     </main>
 
-    <div id="notificaciones-container"></div>
     <script type="module" src="../js/pages/login.js"></script>
 </body>
 
