@@ -107,7 +107,7 @@ function normalizarProductoDetalle(productoOriginal) {
       producto.description ||
       producto.descripcion ||
       "Recolectada a mano en su punto justo para conservar todo el sabor de nuestra tierra.",
-    producer: "Finca Familia Chindoy",
+    producer: producto.productor || producto.producer || "Finca Familia Chindoy",
     tag: producto.tag || producto.etiqueta || "COSECHA FRESCA",
     gallery:
       Array.isArray(producto.gallery) && producto.gallery.length > 0
