@@ -1,4 +1,4 @@
-import { confirmarAccion, mostrarNotificacion } from "../../services/notificaciones.js";
+import { confirmarAccion } from "../../services/notificaciones.js";
 import {
   cerrarSesion,
   obtenerUsuario,
@@ -114,20 +114,14 @@ export function inicializarSesionAdmin() {
 
       const confirmado = await confirmarAccion({
         titulo: "Cerrar sesión",
-        mensaje: "¿Deseas cerrar sesión?",
-        textoAceptar: "Sí, cerrar sesión",
+        mensaje: "¿Deseas salir del panel de administración?",
+        textoAceptar: "Cerrar sesión",
         textoCancelar: "Cancelar",
       });
 
       if (!confirmado) return;
 
       cerrarSesion();
-
-      await mostrarNotificacion({
-        tipo: "exito",
-        titulo: "Sesión cerrada",
-        mensaje: "Has cerrado sesión correctamente.",
-      });
 
       window.location.href = new URL(
         "pages/login.html",

@@ -21,27 +21,6 @@ import {
   confirmarAccion,
 } from "../../services/notificaciones.js";
 
-async function cargarModalNotificaciones() {
-  const contenedor = document.getElementById("notificaciones-container");
-
-  if (!contenedor) {
-    throw new Error("No existe el contenedor de notificaciones.");
-  }
-
-  if (document.getElementById("modalNotificacion")) {
-    return;
-  }
-
-  const url = new URL("../../../pages/notificaciones.html", import.meta.url);
-  const respuesta = await fetch(url);
-
-  if (!respuesta.ok) {
-    throw new Error("No fue posible cargar el modal de notificaciones.");
-  }
-
-  contenedor.innerHTML = await respuesta.text();
-}
-
 export const CATEGORIAS_PRODUCTO = {
   tuberculos: "Tubérculos",
   verduras: "Verduras",
@@ -554,7 +533,11 @@ async function guardarProductoDesdeFormulario(evento) {
   if (!validarProductoDTO(productoDTO)) return;
 
   const botonGuardar = el("submit-btn");
-  if (botonGuardar) botonGuardar.disabled = true;
+  const textoOriginal = botonGuardar?.textContent || "Guardar producto";
+  if (botonGuardar) {
+    botonGuardar.disabled = true;
+    botonGuardar.textContent = "Guardando...";
+  }
 
   try {
     const esNuevoProducto = idProductoEditando === null;
@@ -567,28 +550,15 @@ async function guardarProductoDesdeFormulario(evento) {
 
     cerrarFormularioProducto();
     await cargarProductosInventario();
-
-    await cargarModalNotificaciones();
-
-    if (esNuevoProducto) {
-      await mostrarNotificacion({
-        tipo: "exito",
-        titulo: "¡Producto creado exitosamente!",
-        mensaje: "El producto ya está disponible en tu inventario."
-      });
-    } else {
-      await mostrarNotificacion({
-        tipo: "exito",
-        titulo: "¡Producto actualizado!",
-        mensaje: `Los cambios del producto "${productoDTO.nombre}" se guardaron correctamente.`
-      });
-    }
   } catch (error) {
     console.error("Error al registrar producto:", error);
     el("err-formulario").textContent =
       error.message || "No fue posible guardar el producto.";
   } finally {
-    if (botonGuardar) botonGuardar.disabled = false;
+    if (botonGuardar) {
+      botonGuardar.disabled = false;
+      botonGuardar.textContent = textoOriginal;
+    }
   }
 }
 
@@ -622,13 +592,6 @@ async function manejarAccionFilaProducto(evento) {
     try {
       await eliminarProductoApi(producto.id);
       await cargarProductosInventario();
-
-      await mostrarNotificacion({
-        tipo: "exito",
-        titulo: "Producto eliminado",
-        mensaje: `El producto "${producto.nombre}" fue eliminado correctamente.`,
-      });
-
     } catch (error) {
       console.error("Error al eliminar producto:", error);
 

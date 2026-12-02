@@ -97,6 +97,7 @@ function normalizarProductoDetalle(productoOriginal) {
     name: producto.name || producto.nombre || "Producto campesino",
     category: producto.category || producto.categoria,
     price: Number(producto.price ?? producto.precio ?? 0),
+    stock: Math.max(0, Math.floor(Number(producto.stock) || 0)),
     unit:
       producto.unit ||
       producto.presentacion ||
