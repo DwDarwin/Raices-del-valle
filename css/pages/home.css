@@ -97,6 +97,9 @@
 }
 
 .features-grid {
+  width: 90%;
+  max-width: var(--max-width);
+  margin: 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -227,11 +230,16 @@
 .metrics-section {
   background-color: var(--color-brand-dark);
   color: var(--color-white);
-  padding: 80px 0;
+  padding: 140px 0;
   text-align: center;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .metrics-wrapper {
+  width: 90%;
+  max-width: var(--max-width);
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -253,6 +261,8 @@
 
 .metric-item {
   flex: 1;
+  min-width: 0;
+  padding: 0 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -643,13 +653,24 @@
     font-size: 32px;
   }
 
+  .metrics-section {
+    padding: 64px 20px;
+  }
+
+  .metrics-wrapper {
+    width: 100%;
+  }
+
   .metrics-title {
     font-size: 28px;
     margin-bottom: 40px;
   }
   .metrics-grid {
     flex-direction: column;
-    gap: 40px;
+    gap: 36px;
+  }
+  .metric-item {
+    padding: 0 12px;
   }
   .metric-item:not(:last-child) {
     border-right: none;
