@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -11,13 +11,12 @@
     <!-- Conexion boxicons -->
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 
-
-    <link rel="stylesheet" href="../css/pages/login.css">
     <link rel="stylesheet" href="../css/base/styles.css">
+    <link rel="stylesheet" href="../css/pages/login.css">
+    <link rel="stylesheet" href="../css/components/notificaciones.css">
 
-    <title>login</title>
+    <title>Iniciar sesión | Raíces del Valle</title>
 </head>
-
 
 <body>
     <main class="contenedorlogin">
@@ -37,68 +36,67 @@
                 </blockquote>
                 <span class="text-peq">VALLE DE SIBUNDOY - PUTUMAYO</span>
             </div>
-
         </section>
-
-
 
         <section class="formulario-der">
             <a href="#" data-ruta="" class="btnx" aria-label="cerrar">X</a>
 
-            <div class="linea">
-                <span class="text-peq-der">QUE BUENO VERTE</span>
+            <div class="auth-box">
+                <div class="linea">
+                    <span class="text-peq-der">QUÉ BUENO VERTE</span>
+                </div>
+
+                <h1>Bienvenido de nuevo.</h1>
+                <span class="text-peq2-der">Ingresa para seguir tus pedidos y guardar tus productos favoritos</span>
+
+                <div class="formulario">
+                    <form id="loginForm" novalidate>
+
+                        <div class="login-field">
+                            <label id="email1" for="email">Correo electrónico</label>
+                            <div class="email1">
+                                <input id="email" type="email" placeholder="tunombre@correo.com" autocomplete="email">
+                            </div>
+                            <div class="error-slot">
+                                <span id="errorEmail" class="error-msg" role="alert">Por favor, ingresa tu correo.</span>
+                            </div>
+                        </div>
+
+                        <div class="login-field">
+                            <div class="label-wrapper">
+                                <label id="password1" for="Contrasena">Contraseña</label>
+                            </div>
+                            <div class="password1 password-wrapper">
+                                <input type="password" id="Contrasena" placeholder="Mínimo 8 caracteres"
+                                    autocomplete="current-password">
+                                <button type="button" id="ojo" class="eye-btn" aria-label="Mostrar u ocultar contraseña">
+                                    <i class='bx bx-show-alt bx-sm'></i>
+                                </button>
+                            </div>
+                            <div class="error-slot">
+                                <span id="errorPassword" class="error-msg" role="alert">Por favor, ingresa tu contraseña.</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-submit" id="btnEnviar">
+                            <span class="btn-text">Ingresar a mi cuenta</span>
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                                <path d="M5 12h14m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+
+                    </form>
+                </div>
+
+                <p class="register-prompt">
+                    ¿Aún no tienes cuenta? <a href="#" data-ruta="pages/registro.html">Regístrate gratis</a>
+                </p>
             </div>
-
-            <h1>Bienvenido de nuevo.</h1>
-            <span class="text-peq2-der">Ingresa para seguir tus pedidos y guardar tus productos favoritos</span>
-
-            <div class="formulario">
-                <form id="loginForm">
-
-                    <label id="email1" for="email">Correo electrónico</label>
-                    <div class="email1" style="position: relative; margin-bottom: 15px;">
-                        <input id="email" type="email" placeholder="Tunombre@correo.com">
-                        <span id="errorEmail" class="error-msg"
-                            style="display: none; color: #d32f2f; font-size: 11px; margin-top: 4px; position: absolute;">Por
-                            favor, ingresa tu correo.</span>
-                    </div>
-
-                    <div class="label-wrapper">
-                        <label id="password1" for="Contrasena">Contraseña</label>
-                    </div>
-                    
-                    <div class="password1 password-wrapper" style="position: relative; margin-bottom: 25px;">
-                        <input type="password" id="Contrasena" placeholder="Mínimo 8 caracteres">
-                        <button type="button" id="ojo" class="eye-btn"><i class='bx bx-show-alt bx-sm'></i></button>
-                        <span id="errorPassword" class="error-msg"
-                            style="display: none; color: #d32f2f; font-size: 11px; margin-top: 4px; position: absolute;">Por
-                            favor, ingresa tu contraseña.</span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-submit" id="btnEnviar">
-                        <span class="btn-text">Ingresar a mi cuenta</span>
-                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                            <path d="M5 12h14m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </button>
-
-                </form>
-            </div>            
-
-            <p class="register-prompt">
-                ¿Aún no tienes cuenta? <a href="#" data-ruta="pages/registro.html">Regístrate gratis</a>
-            </p>
         </section>
-
-
-
-
     </main>
 
-
-
-
+    <div id="notificaciones-container"></div>
     <script type="module" src="../js/pages/login.js"></script>
 </body>
 
