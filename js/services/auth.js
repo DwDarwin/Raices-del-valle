@@ -30,6 +30,11 @@ export function obtenerSesion() {
   return { token, usuario };
 }
 
+export function esUsuarioAdmin() {
+  const usuario = obtenerUsuario();
+  return String(usuario?.rol || "").trim().toUpperCase() === "ADMIN";
+}
+
 export function cerrarSesion() {
   localStorage.removeItem(CLAVE_TOKEN);
   localStorage.removeItem(CLAVE_USUARIO);

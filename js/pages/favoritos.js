@@ -3,6 +3,8 @@ import {
   vincularEventosTarjetas,
 } from "../components/productCard.js";
 import { API_ENDPOINTS, apiRequest } from "../services/api.js";
+import { esUsuarioAdmin } from "../services/auth.js";
+import { obtenerRutaProyecto } from "../utils/rutas.js";
 import {
   EVENTO_FAVORITOS_ACTUALIZADOS,
   PREFIJO_CLAVE_FAVORITOS,
@@ -86,6 +88,32 @@ window.addEventListener("storage", (evento) => {
 });
 
 async function inicializarFavoritos() {
+  if (esUsuarioAdmin()) {
+    if (contador) contador.textContent = "Modo administrador";
+    if (btnLimpiar) btnLimpiar.hidden = true;
+    if (grid) {
+      grid.hidden = true;
+      grid.replaceChildren();
+    }
+    if (vacio) {
+      vacio.hidden = false;
+      const titulo = vacio.querySelector("h2");
+      const texto = vacio.querySelector("p");
+      const enlace = vacio.querySelector("a");
+      if (titulo) titulo.textContent = "Favoritos exclusivos para clientes";
+      if (texto) {
+        texto.textContent =
+          "Estás navegando con una cuenta de administrador. Usa una cuenta de cliente para guardar favoritos y comprar.";
+      }
+      if (enlace) {
+        enlace.textContent = "Ir al panel de administración";
+        enlace.dataset.ruta = "pages/admin.html";
+        enlace.href = new URL("pages/admin.html", obtenerRutaProyecto()).href;
+      }
+    }
+    return;
+  }
+
   renderizarFavoritos();
   await cargarCatalogoVivo();
   renderizarFavoritos();

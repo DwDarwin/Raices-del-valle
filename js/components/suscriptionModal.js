@@ -1,4 +1,4 @@
-import { obtenerUsuario } from "../services/auth.js";
+import { esUsuarioAdmin, obtenerUsuario } from "../services/auth.js";
 import {
   CODIGO_DESCUENTO,
   EVENTO_SUSCRIPCION_ACTUALIZADA,
@@ -98,6 +98,20 @@ export function inicializarSuscripcion() {
     }
 
     const correoUsuario = usuario.correo || usuario.email || "";
+
+    if (esUsuarioAdmin()) {
+      if (correoUsuario) correo.value = correoUsuario;
+      correo.disabled = true;
+      correo.readOnly = true;
+      if (botonEnviar) botonEnviar.disabled = true;
+      formulario.classList.add("is-disabled");
+      if (estadoFooter) {
+        estadoFooter.hidden = false;
+        estadoFooter.textContent = "Beneficio disponible solo para cuentas de cliente.";
+      }
+      return;
+    }
+
     const suscripcion = obtenerSuscripcionUsuario(usuario);
 
     if (suscripcion) {
@@ -133,6 +147,11 @@ export function inicializarSuscripcion() {
     const usuario = obtenerUsuario();
     if (!usuario) {
       configurarModalAutenticacion();
+      return;
+    }
+
+    if (esUsuarioAdmin()) {
+      sincronizarEstadoFooter();
       return;
     }
 

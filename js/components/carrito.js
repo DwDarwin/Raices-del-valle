@@ -1,4 +1,5 @@
 import { API_ENDPOINTS } from "../services/api.js";
+import { esUsuarioAdmin } from "../services/auth.js";
 import {
   agregarProducto,
   actualizarCantidadProducto,
@@ -42,6 +43,10 @@ function obtenerProductosCatalogo() {
 }
 
 export function inicializarCarrito() {
+  if (esUsuarioAdmin()) {
+    return;
+  }
+
   const botonCarrito = document.getElementById("botonCarrito");
   const panelCarrito = document.getElementById("panelCarrito");
   const cerrarCarrito = document.getElementById("cerrarCarrito");

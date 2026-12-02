@@ -1,4 +1,4 @@
-import { obtenerSesion } from "../services/auth.js";
+import { esUsuarioAdmin, obtenerSesion } from "../services/auth.js";
 import { mostrarNotificacion } from "../services/notificaciones.js";
 import {
   obtenerCarrito,
@@ -145,6 +145,35 @@ function inicializarCanasta() {
   const botonCerrarModalFacturacion = document.getElementById("cerrarModalFacturacion");
 
   if (!lista || !estadoVacio) return;
+
+  if (esUsuarioAdmin()) {
+    lista.hidden = true;
+    estadoVacio.hidden = false;
+    cantidadProductos.textContent = "Modo administrador";
+
+    const tituloVacio = estadoVacio.querySelector("h2");
+    const textoVacio = estadoVacio.querySelector("p");
+    const enlaceVacio = estadoVacio.querySelector("a");
+
+    if (tituloVacio) tituloVacio.textContent = "Compras deshabilitadas para administrador";
+    if (textoVacio) {
+      textoVacio.textContent =
+        "Estás navegando con una cuenta de administrador. Para realizar compras, inicia sesión con una cuenta de cliente.";
+    }
+    if (enlaceVacio) {
+      enlaceVacio.textContent = "Ir al panel de administración";
+      enlaceVacio.dataset.ruta = "pages/admin.html";
+      enlaceVacio.href = new URL("pages/admin.html", obtenerRutaProyecto()).href;
+    }
+
+    if (botonContinuar) {
+      botonContinuar.disabled = true;
+      botonContinuar.textContent = "Solo disponible para clientes";
+    }
+    if (codigoDescuento) codigoDescuento.disabled = true;
+    if (botonAplicarDescuento) botonAplicarDescuento.disabled = true;
+    return;
+  }
 
   let carrito = obtenerCarrito();
   let descuentoAplicado = 0;

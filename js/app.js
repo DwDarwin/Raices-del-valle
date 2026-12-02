@@ -1,4 +1,5 @@
 import './components/sesion.js';
+import { esUsuarioAdmin } from "./services/auth.js";
 import { inicializarCarrito } from "./components/carrito.js";
 import { inicializarHome } from "./pages/home.js";
 import { inicializarMenuMovil } from "./components/menuMobile.js";
@@ -26,17 +27,21 @@ async function loadComponent(containerId, fileName) {
 
 async function initializeApp() {
   try {
+    const modoAdmin = esUsuarioAdmin();
+    document.documentElement.classList.toggle("modo-admin", modoAdmin);
+
     await Promise.all([
       loadComponent("header-container", "header.html"),
       loadComponent("footer-container", "footer.html"),
       loadComponent("notificaciones-container", "notificaciones.html"),
     ]);
-    
 
     configurarRutasNavegacion(document);
     inicializarMenuMovil(document);
-    inicializarFavoritosHeader(document);
-    inicializarCarrito();
+    if (!modoAdmin) {
+      inicializarFavoritosHeader(document);
+      inicializarCarrito();
+    }
     inicializarHome(document);
     inicializarBuscador();
     inicializarSuscripcion();
