@@ -10,7 +10,8 @@ import {
 import {
   CODIGO_DESCUENTO,
   PORCENTAJE_DESCUENTO,
-  obtenerSuscripcion,
+  marcarCuponUsadoUsuario,
+  puedeUsarCuponUsuario,
 } from "../storage/suscripcionStorage.js";
 import {
   formatearFecha,
@@ -541,6 +542,10 @@ function inicializarCanasta() {
         sesion.token
       );
 
+      if (descuentoAplicado > 0) {
+        marcarCuponUsadoUsuario(sesion.usuario);
+      }
+
       renderizarDetallePedido(pedidoResponse, sesion.usuario);
 
       eliminarCarrito();
@@ -619,25 +624,25 @@ function inicializarCanasta() {
 
   botonAplicarDescuento.addEventListener("click", () => {
     const codigoIngresado = codigoDescuento.value.trim().toUpperCase();
-    const suscripcion = obtenerSuscripcion();
-    const codigoValido = (
-      suscripcion?.codigoDescuento || CODIGO_DESCUENTO
-    ).toUpperCase();
+    const sesion = obtenerSesion();
 
     if (!codigoIngresado) {
       descuentoAplicado = 0;
       mensajeDescuento.textContent = "Escribe un código para continuar.";
-    } else if (
-      codigoIngresado !== codigoValido &&
-      codigoIngresado !== CODIGO_DESCUENTO
-    ) {
+    } else if (codigoIngresado !== CODIGO_DESCUENTO) {
       descuentoAplicado = 0;
       mensajeDescuento.textContent = "El código de descuento no es válido.";
     } else {
-      descuentoAplicado = PORCENTAJE_DESCUENTO;
-      codigoDescuento.value = codigoIngresado;
-      mensajeDescuento.textContent =
-        "Código aplicado. Tienes un 5% de descuento.";
+      const validacion = puedeUsarCuponUsuario(sesion?.usuario);
+      if (!validacion.permitido) {
+        descuentoAplicado = 0;
+        mensajeDescuento.textContent = validacion.motivo;
+      } else {
+        descuentoAplicado = PORCENTAJE_DESCUENTO;
+        codigoDescuento.value = codigoIngresado;
+        mensajeDescuento.textContent =
+          "Código aplicado. Tienes un 5% de descuento (uso único).";
+      }
     }
 
     mensajeDescuento.hidden = false;
