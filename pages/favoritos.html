@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulta y gestiona tus productos favoritos guardados en Raíces del Valle.">
+    <title>Mis favoritos | Raíces del Valle</title>
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23102e22'/%3E%3Cpath d='M10 22c0-7 5-12 12-12 0 7-5 12-12 12zm0 0l7-7' stroke='%23f6f1e7' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <link rel="stylesheet" href="../css/base/styles.css">
+    <link rel="stylesheet" href="../css/layout/header.css">
+    <link rel="stylesheet" href="../css/layout/footer.css">
+    <link rel="stylesheet" href="../css/components/product-card.css">
+    <link rel="stylesheet" href="../css/pages/favoritos.css">
+
+    <script type="module" src="../js/app.js"></script>
+    <script type="module" src="../js/pages/favoritos.js"></script>
+</head>
+
+<body>
+    <header id="header-container"></header>
+
+    <main class="favoritos-section">
+        <section class="favoritos-banner">
+            <header class="favoritos-header">
+                <span class="favoritos-eyebrow">TU SELECCIÓN GUARDADA</span>
+                <h1 class="favoritos-title">Mis <span>favoritos</span></h1>
+                <p class="favoritos-description">
+                    Guarda los alimentos que más te gustan para agregarlos a tu canasta cuando quieras.
+                </p>
+            </header>
+        </section>
+
+        <section class="favoritos-container" aria-label="Productos favoritos">
+            <div class="favoritos-toolbar">
+                <span id="favoritosCounter" aria-live="polite">0 productos guardados</span>
+                <button type="button" id="btnLimpiarFavoritos" class="favoritos-limpiar-btn" hidden>
+                    Limpiar favoritos
+                </button>
+            </div>
+
+            <div id="favoritosGrid" class="products-grid"></div>
+
+            <div id="favoritosVacio" class="favoritos-vacio" hidden>
+                <i class="bx bx-heart" aria-hidden="true"></i>
+                <h2>Aún no tienes productos favoritos</h2>
+                <p>
+                    Toca el corazón en cualquier producto del mercado para guardarlo aquí y tenerlo siempre a mano.
+                </p>
+                <a href="#" data-ruta="pages/mercado.html" class="btn btn-primary favoritos-cta">
+                    Explorar el mercado
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer-container"></footer>
+</body>
+
+</html>
