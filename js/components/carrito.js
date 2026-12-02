@@ -29,12 +29,6 @@ async function cargarProductosCatalogo() {
     }
 
     productosCatalogo = await respuesta.json();
-
-    console.log(
-      "Catálogo cargado para el carrito:",
-      productosCatalogo
-    );
-
     return true;
 
   } catch (error) {
@@ -66,7 +60,44 @@ export function inicializarCarrito() {
 
   let carrito = obtenerCarrito();
 
-  const cargaCatalogo = cargarProductosCatalogo();
+  const cargaCatalogo = cargarProductosCatalogo().then((ok) => {
+    if (ok) {
+      sincronizarStockDesdeCatalogo();
+      renderizarCarrito();
+    }
+    return ok;
+  });
+
+  function obtenerStockDisponible(idProducto, stockFallback = null) {
+    const producto = obtenerProductosCatalogo().find(
+      (item) => String(item.id) === String(idProducto),
+    );
+    if (producto) {
+      const publicado =
+        String(producto.estado || "publicado").trim().toLowerCase() ===
+        "publicado";
+      return publicado ? Math.max(0, Math.floor(Number(producto.stock) || 0)) : 0;
+    }
+    if (stockFallback !== null && stockFallback !== undefined) {
+      const n = Math.floor(Number(stockFallback));
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+    return null;
+  }
+
+  function sincronizarStockDesdeCatalogo() {
+    let huboCambios = false;
+    carrito.forEach((item) => {
+      const stockVivo = obtenerStockDisponible(item.id, null);
+      if (stockVivo !== null && item.stock !== stockVivo) {
+        item.stock = stockVivo;
+        huboCambios = true;
+      }
+    });
+    if (huboCambios) {
+      guardarCarrito(carrito);
+    }
+  }
 
   function mostrarMensaje(mensaje) {
     mensajeCarrito.textContent = mensaje;
@@ -202,10 +233,14 @@ export function inicializarCarrito() {
 
       const cantidad = crearElemento("span", "", String(item.cantidad));
 
+      const stockDisponible = obtenerStockDisponible(item.id, item.stock);
+
       const botonMas = crearElemento("button", "", "+");
       botonMas.type = "button";
       botonMas.dataset.accion = "sumar";
       botonMas.dataset.id = item.id;
+      botonMas.disabled =
+        stockDisponible !== null && item.cantidad >= stockDisponible;
       botonMas.setAttribute(
         "aria-label",
         `Agregar una unidad de ${item.nombre}`,
@@ -254,13 +289,23 @@ export function inicializarCarrito() {
 
   let temporizadorToast = null;
   let temporizadorOcultarToast = null;
+  let temporizadorAlerta = null;
+  let temporizadorOcultarAlerta = null;
 
-  function obtenerToastCarrito() {
+  function obtenerCapaToasts() {
     let capa = document.getElementById("carritoToastCapa");
-    if (capa) return capa.querySelector("#carritoToast");
+    if (capa) return capa;
 
     capa = crearElemento("div", "carrito-toast-capa");
     capa.id = "carritoToastCapa";
+    document.body.appendChild(capa);
+    return capa;
+  }
+
+  function obtenerToastCarrito() {
+    const capa = obtenerCapaToasts();
+    const existente = capa.querySelector("#carritoToast");
+    if (existente) return existente;
 
     const toast = crearElemento("div", "carrito-toast");
     toast.id = "carritoToast";
@@ -307,17 +352,44 @@ export function inicializarCarrito() {
 
     toast.append(encabezado, cuerpo);
     capa.append(toast);
-    document.body.append(capa);
     return toast;
   }
 
-  function ocultarToastCarrito() {
+  function obtenerToastAlertaStock() {
+    const capa = obtenerCapaToasts();
+    const existente = capa.querySelector("#carritoToastAlerta");
+    if (existente) return existente;
+
+    const alerta = crearElemento("div", "carrito-toast-alerta");
+    alerta.id = "carritoToastAlerta";
+    alerta.setAttribute("role", "alert");
+    alerta.setAttribute("aria-live", "assertive");
+    alerta.hidden = true;
+
+    const icono = crearElemento("i", "bx bx-error-circle carrito-toast-alerta-icono");
+    icono.setAttribute("aria-hidden", "true");
+
+    const texto = crearElemento("div", "carrito-toast-alerta-texto");
+    const titulo = crearElemento("strong", "carrito-toast-alerta-titulo");
+    const descripcion = crearElemento("p", "carrito-toast-alerta-mensaje");
+    texto.append(titulo, descripcion);
+
+    alerta.append(icono, texto);
+    capa.append(alerta);
+    return alerta;
+  }
+
+  function ocultarToastCarrito(inmediato = false) {
     const toast = document.getElementById("carritoToast");
     if (!toast) return;
     toast.classList.remove("visible");
 
-    if (temporizadorOcultarToast) {
-      clearTimeout(temporizadorOcultarToast);
+    if (temporizadorToast) clearTimeout(temporizadorToast);
+    if (temporizadorOcultarToast) clearTimeout(temporizadorOcultarToast);
+
+    if (inmediato) {
+      toast.hidden = true;
+      return;
     }
 
     temporizadorOcultarToast = setTimeout(() => {
@@ -327,7 +399,52 @@ export function inicializarCarrito() {
     }, 650);
   }
 
+  function ocultarToastAlertaStock(inmediato = false) {
+    const alerta = document.getElementById("carritoToastAlerta");
+    if (!alerta) return;
+    alerta.classList.remove("visible");
+
+    if (temporizadorAlerta) clearTimeout(temporizadorAlerta);
+    if (temporizadorOcultarAlerta) clearTimeout(temporizadorOcultarAlerta);
+
+    if (inmediato) {
+      alerta.hidden = true;
+      return;
+    }
+
+    temporizadorOcultarAlerta = setTimeout(() => {
+      if (!alerta.classList.contains("visible")) {
+        alerta.hidden = true;
+      }
+    }, 550);
+  }
+
+  function mostrarToastAlertaStock(titulo, mensaje) {
+    ocultarToastCarrito(true);
+
+    const alerta = obtenerToastAlertaStock();
+    const tituloEl = alerta.querySelector(".carrito-toast-alerta-titulo");
+    const mensajeEl = alerta.querySelector(".carrito-toast-alerta-mensaje");
+
+    if (tituloEl) tituloEl.textContent = titulo;
+    if (mensajeEl) mensajeEl.textContent = mensaje;
+
+    if (temporizadorAlerta) clearTimeout(temporizadorAlerta);
+    if (temporizadorOcultarAlerta) clearTimeout(temporizadorOcultarAlerta);
+
+    alerta.hidden = false;
+    requestAnimationFrame(() => {
+      alerta.classList.add("visible");
+    });
+
+    temporizadorAlerta = setTimeout(() => {
+      ocultarToastAlertaStock();
+    }, 2800);
+  }
+
   function mostrarToastCarrito(producto, cantidad = 1) {
+    ocultarToastAlertaStock(true);
+
     const toast = obtenerToastCarrito();
     const imagen = toast.querySelector(".carrito-toast-imagen");
     const nombre = toast.querySelector(".carrito-toast-nombre");
@@ -401,11 +518,57 @@ export function inicializarCarrito() {
       return;
     }
 
+    const nombreProducto =
+      productoOriginal.nombre ?? productoOriginal.name ?? "este producto";
+    const stockDisponible = obtenerStockDisponible(
+      productoOriginal.id,
+      productoOriginal.stock,
+    );
+    const existente = carrito.find(
+      (item) => String(item.id) === String(productoOriginal.id),
+    );
+    const cantidadActual = existente ? existente.cantidad : 0;
+
+    if (stockDisponible !== null && stockDisponible <= 0) {
+      mostrarToastAlertaStock(
+        "Producto sin stock",
+        `${nombreProducto} no tiene unidades disponibles por el momento.`,
+      );
+      return;
+    }
+
+    if (stockDisponible !== null && cantidadActual >= stockDisponible) {
+      mostrarToastAlertaStock(
+        "No hay más stock disponible",
+        `Ya agregaste todas las unidades disponibles de ${nombreProducto}.`,
+      );
+      return;
+    }
+
+    const cantidadAAgregar =
+      stockDisponible !== null
+        ? Math.min(cantidad, stockDisponible - cantidadActual)
+        : cantidad;
+
     limpiarMensaje();
-    agregarProducto(carrito, productoOriginal, cantidad);
+    agregarProducto(carrito, productoOriginal, cantidadAAgregar);
 
     actualizarCarrito();
-    mostrarToastCarrito(productoOriginal, cantidad);
+
+    const stockRestante =
+      stockDisponible !== null
+        ? Math.max(0, stockDisponible - (cantidadActual + cantidadAAgregar))
+        : null;
+
+    if (stockRestante === 0) {
+      mostrarToastAlertaStock(
+        "Stock completo en tu carrito",
+        `Agregaste la última unidad disponible de ${nombreProducto}. No queda más stock.`,
+      );
+      return;
+    }
+
+    mostrarToastCarrito(productoOriginal, cantidadAAgregar);
   }
 
   botonCarrito.addEventListener("click", () => {
@@ -435,7 +598,21 @@ export function inicializarCarrito() {
     limpiarMensaje();
 
     if (accion === "sumar") {
-      actualizarCantidadProducto(carrito, id, 1);
+      const itemActual = carrito.find((item) => String(item.id) === String(id));
+      const stockDisponible = obtenerStockDisponible(id, itemActual?.stock);
+
+      if (
+        stockDisponible !== null &&
+        itemActual &&
+        itemActual.cantidad >= stockDisponible
+      ) {
+        mostrarMensaje(
+          `Solo hay ${stockDisponible} ${stockDisponible === 1 ? "unidad disponible" : "unidades disponibles"} de ${itemActual.nombre}.`,
+        );
+        return;
+      }
+
+      actualizarCantidadProducto(carrito, id, 1, stockDisponible);
     }
 
     if (accion === "restar") {
