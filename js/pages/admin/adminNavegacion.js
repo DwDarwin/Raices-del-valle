@@ -79,15 +79,20 @@ export function inicializarSesionAdmin() {
 
   const usuario = obtenerUsuario();
 
-  // información del administrador
-  const nombreCompleto = usuario.nombreCompleto || usuario.nombre;
+  // información del administrador en barra lateral y cabecera superior
+  const nombreCompleto = usuario.nombre || usuario.nombreCompleto;
 
   if (nombreCompleto) {
     const nombreEl = el("admin-user-name");
+    const nombreTopbarEl = el("topbar-admin-name");
     const avatarEl = el("admin-avatar");
 
     if (nombreEl) {
       nombreEl.textContent = nombreCompleto;
+    }
+
+    if (nombreTopbarEl) {
+      nombreTopbarEl.textContent = nombreCompleto;
     }
 
     if (avatarEl) {

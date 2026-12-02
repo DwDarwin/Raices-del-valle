@@ -8,9 +8,14 @@ import { obtenerRutaImagenDesdeRaiz } from "../../utils/rutas.js";
 import {
   crearElemento,
   el,
-  limpiarTexto,
   simplificar,
 } from "./adminDomUtils.js";
+import {
+  establecerImagenProducto,
+  estaSubiendoImagen,
+  inicializarSelectorImagenProducto,
+  obtenerImagenProducto,
+} from "./adminImagenProducto.js";
 import {
   mostrarNotificacion,
   confirmarAccion,
@@ -59,7 +64,7 @@ let busqueda = "";
 let filtroCategoria = "";
 let filtroEstado = "";
 let idProductoEditando = null;
-let imagenActual = "";
+let estadoInicialFormulario = "";
 
 function construirHeadersAuth() {
   const token = obtenerToken();
@@ -335,35 +340,28 @@ function llenarSelectsCategorias() {
   }
 }
 
-function mostrarFoto(url) {
-  imagenActual = url || "";
-
-  const contenedorPreview = el("photo-preview");
-  if (!contenedorPreview) return;
-
-  contenedorPreview.innerHTML = "";
-
-  if (!imagenActual) {
-    contenedorPreview.textContent = "Sin foto";
-    return;
-  }
-
-  const img = document.createElement("img");
-  img.src = imagenActual;
-  img.alt = "Vista previa del producto";
-
-  img.onerror = () => {
-    contenedorPreview.textContent = "No se pudo cargar la imagen";
-    imagenActual = "";
-  };
-
-  contenedorPreview.appendChild(img);
-}
-
 function limpiarErroresFormulario() {
   document.querySelectorAll(".error").forEach((elementoError) => {
     elementoError.textContent = "";
   });
+}
+
+function capturarEstadoFormulario() {
+  return JSON.stringify({
+    nombre: el("f-nombre")?.value.trim() || "",
+    categoria: el("f-categoria")?.value || "",
+    productor: el("f-productor")?.value.trim() || "",
+    precio: el("f-precio")?.value || "0",
+    unidadVenta: el("f-unidad-venta")?.value.trim() || "",
+    stock: el("f-stock")?.value || "0",
+    estado: el("f-estado")?.value || "",
+    descripcion: el("f-descripcion")?.value.trim() || "",
+    imagen: obtenerImagenProducto() || el("f-imagen")?.value.trim() || "",
+  });
+}
+
+function tieneCambiosSinGuardar() {
+  return capturarEstadoFormulario() !== estadoInicialFormulario;
 }
 
 function abrirFormularioProducto(producto) {
@@ -386,55 +384,84 @@ function abrirFormularioProducto(producto) {
   el("f-precio").value = producto ? producto.precio : 0;
   el("f-unidad-venta").value = producto ? producto.unidadVenta : "kg";
   el("f-stock").value = producto ? producto.stock : 0;
-  el("f-estado").value = producto ? producto.estado : "borrador";
+  el("f-estado").value = producto
+    ? obtenerEstadoEfectivoProducto(producto)
+    : "borrador";
   el("f-descripcion").value = producto ? producto.descripcion || "" : "";
-  el("f-imagen").value = producto ? producto.imagen || "" : "";
-  mostrarFoto(producto ? producto.imagen : "");
+  establecerImagenProducto(producto ? producto.imagen : "");
 
+  estadoInicialFormulario = capturarEstadoFormulario();
   el("modal-producto")?.showModal();
 }
 
 function cerrarFormularioProducto() {
+  estadoInicialFormulario = "";
   el("modal-producto")?.close();
 }
 
-function procesarCambioFotografia() {
-  const url = el("f-imagen").value.trim();
-  const errorImagen = el("err-imagen");
-
-  errorImagen.textContent = "";
-
-  if (!url) {
-    mostrarFoto("");
-    errorImagen.textContent = "Debes colocar una URL con una imagen.";
+async function solicitarCierreFormularioProducto() {
+  if (estaSubiendoImagen()) {
+    if (el("err-imagen")) {
+      el("err-imagen").textContent =
+        "Espera a que termine de subir la imagen antes de cerrar.";
+    }
     return;
   }
 
-  try {
-    const urlValidada = new URL(url);
+  if (!tieneCambiosSinGuardar()) {
+    cerrarFormularioProducto();
+    return;
+  }
 
-    if (!["http:", "https:"].includes(urlValidada.protocol)) {
-      throw new Error();
-    }
+  await cargarModalNotificaciones();
+  const descartar = await confirmarAccion({
+    titulo: "¿Descartar cambios sin guardar?",
+    mensaje:
+      "Tienes datos ingresados en el formulario. Si cierras ahora, perderás el avance.",
+    textoAceptar: "Sí, descartar",
+    textoCancelar: "Seguir editando",
+  });
 
-    mostrarFoto(url);
-  } catch {
-    mostrarFoto("");
-    errorImagen.textContent = "Debes colocar una URL válida con una imagen.";
+  if (descartar) {
+    cerrarFormularioProducto();
+  }
+}
+
+function sincronizarEstadoConStock() {
+  const campoStock = el("f-stock");
+  const campoEstado = el("f-estado");
+  if (!campoStock || !campoEstado) return;
+
+  const valorStock = Number(campoStock.value);
+  if (!Number.isFinite(valorStock)) return;
+
+  if (valorStock === 0 && campoEstado.value !== "borrador") {
+    campoEstado.value = "agotado";
+    if (el("err-stock")) el("err-stock").textContent = "";
+  } else if (valorStock > 0 && campoEstado.value === "agotado") {
+    campoEstado.value = "publicado";
   }
 }
 
 function construirProductoDTO() {
+  const stock = Number(el("f-stock").value);
+  let estado = el("f-estado").value;
+
+  // Regla coherente: si el stock queda en 0 y no está en borrador, pasa automáticamente a agotado
+  if (stock === 0 && estado !== "borrador") {
+    estado = "agotado";
+  }
+
   return {
     nombre: el("f-nombre").value.trim(),
     categoria: el("f-categoria").value,
     productor: el("f-productor").value.trim(),
     precio: Number(el("f-precio").value),
     unidadVenta: el("f-unidad-venta").value.trim() || "unidad",
-    stock: Number(el("f-stock").value),
-    estado: el("f-estado").value,
+    stock,
+    estado,
     descripcion: el("f-descripcion").value.trim(),
-    imagen: imagenActual,
+    imagen: obtenerImagenProducto(),
   };
 }
 
@@ -516,6 +543,12 @@ function validarProductoDTO(productoDTO) {
 async function guardarProductoDesdeFormulario(evento) {
   evento.preventDefault();
   limpiarErroresFormulario();
+
+  if (estaSubiendoImagen()) {
+    el("err-imagen").textContent =
+      "Espera a que termine de subir la imagen antes de guardar.";
+    return;
+  }
 
   const productoDTO = construirProductoDTO();
   if (!validarProductoDTO(productoDTO)) return;
@@ -611,15 +644,23 @@ async function manejarAccionFilaProducto(evento) {
 
 export function inicializarModuloInventario() {
   llenarSelectsCategorias();
+  inicializarSelectorImagenProducto();
 
   el("form-producto")?.addEventListener(
     "submit",
     guardarProductoDesdeFormulario,
   );
-  el("f-imagen")?.addEventListener("input", procesarCambioFotografia);
+  el("f-stock")?.addEventListener("input", sincronizarEstadoConStock);
+  el("f-stock")?.addEventListener("change", sincronizarEstadoConStock);
   el("new-btn")?.addEventListener("click", () => abrirFormularioProducto(null));
-  el("modal-close")?.addEventListener("click", cerrarFormularioProducto);
-  el("cancel-btn")?.addEventListener("click", cerrarFormularioProducto);
+  el("modal-close")?.addEventListener(
+    "click",
+    solicitarCierreFormularioProducto,
+  );
+  el("cancel-btn")?.addEventListener(
+    "click",
+    solicitarCierreFormularioProducto,
+  );
 
   el("q-productos")?.addEventListener("input", () => {
     busqueda = el("q-productos").value;
@@ -638,10 +679,10 @@ export function inicializarModuloInventario() {
 
   el("rows-productos")?.addEventListener("click", manejarAccionFilaProducto);
 
-  el("modal-producto")?.addEventListener("click", (evento) => {
-    if (evento.target === el("modal-producto")) {
-      cerrarFormularioProducto();
-    }
+  // Evita cierres accidentales con la tecla Escape sin confirmar cambios sin guardar
+  el("modal-producto")?.addEventListener("cancel", (evento) => {
+    evento.preventDefault();
+    solicitarCierreFormularioProducto();
   });
 
   cargarProductosInventario();
