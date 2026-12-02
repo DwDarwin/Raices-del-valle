@@ -42,14 +42,20 @@
       <div class="sidebar__bottom">
         <a href="mercado.html" data-ruta="pages/mercado.html">Ver el mercado</a>
         <a href="#" id="logout-btn">Cerrar sesión</a>
-        <p class="user"><strong id="admin-user-name">Ana Martínez</strong><small>Administradora</small></p>
+        <p class="user"><strong id="admin-user-name">Administrador</strong><small>Administrador</small></p>
       </div>
     </aside>
 
     <div class="main">
       <header class="topbar">
         <p>Panel administrativo &rsaquo; <strong id="topbar-section-title">Inventario</strong></p>
-        <span class="avatar" id="admin-avatar">AM</span>
+        <div class="topbar__user">
+          <div class="topbar__user-info">
+            <strong id="topbar-admin-name">Administrador</strong>
+            <small>Administrador</small>
+          </div>
+          <span class="avatar" id="admin-avatar">AD</span>
+        </div>
       </header>
 
       <main class="content" id="admin-views-container">
@@ -164,10 +170,32 @@
       <div class="modal__body">
         <div class="photo">
           <div class="photo__preview" id="photo-preview">Sin foto</div>
-          <div>
+          <div class="photo__controls">
             <strong>Fotografía del producto</strong>
-            <p>Usa una Url para colocar una imagen al producto.</p>
-            <input type="url" id="f-imagen" name="imagen" placeholder="https://ejemplo.com/imagen.jpg">
+            <p>Elige si deseas pegar una URL externa o subir una foto desde tu ordenador.</p>
+
+            <div class="photo__tabs" role="group" aria-label="Origen de la imagen">
+              <button type="button" class="photo__tab is-active" data-modo-imagen="url" aria-pressed="true">
+                Pegar URL
+              </button>
+              <button type="button" class="photo__tab" data-modo-imagen="archivo" aria-pressed="false">
+                Subir desde PC
+              </button>
+            </div>
+
+            <div id="panel-imagen-url">
+              <input type="url" id="f-imagen" name="imagen" placeholder="https://ejemplo.com/imagen.jpg">
+            </div>
+
+            <div id="panel-imagen-archivo" hidden>
+              <label class="photo__file-label" for="f-imagen-archivo">
+                <i class="bx bx-cloud-upload" aria-hidden="true"></i>
+                <span>Seleccionar imagen (JPG, PNG o WEBP · Máx. 5 MB)</span>
+              </label>
+              <input type="file" id="f-imagen-archivo" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+
+            <p class="photo__status" id="estado-imagen" role="status" hidden></p>
             <p class="error" id="err-imagen"></p>
           </div>
         </div>
