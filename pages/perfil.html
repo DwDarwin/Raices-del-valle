@@ -20,7 +20,6 @@
     <link rel="stylesheet" href="../css/base/styles.css">
     <link rel="stylesheet" href="../css/layout/header.css">
     <link rel="stylesheet" href="../css/layout/footer.css">
-    <link rel="stylesheet" href="../css/components/notificaciones.css">
     <link rel="stylesheet" href="../css/components/perfil-menu.css">
     <link rel="stylesheet" href="../css/pages/perfil.css">
 
@@ -33,20 +32,20 @@
 
     <main class="perfil-page">
         <div class="perfil-container">
-            <div class="perfil-encabezado">
-                <span class="subtitle">CUENTA CAMPESINA Y CONSUMIDOR</span>
-                <h1 class="title">Mi perfil</h1>
-                <p class="perfil-descripcion">Consulta y actualiza tu información personal o cambia tu contraseña de
-                    acceso.</p>
-            </div>
+            <header class="perfil-encabezado">
+                <span class="perfil-eyebrow">MI CUENTA</span>
+                <h1 class="perfil-titulo">Mi perfil</h1>
+                <p class="perfil-descripcion">
+                    Consulta tu información personal, edita tus datos de contacto o actualiza tu contraseña.
+                </p>
+            </header>
 
             <div class="perfil-layout">
-                <!-- Tarjeta lateral con resumen del usuario -->
                 <aside class="perfil-resumen-card">
                     <div class="perfil-avatar-grande" id="perfilAvatarGrande">US</div>
                     <h2 class="perfil-resumen-nombre" id="perfilResumenNombre">Cargando...</h2>
                     <p class="perfil-resumen-correo" id="perfilResumenCorreo">—</p>
-                    <span class="perfil-rol-badge" id="perfilRolBadge">Cliente</span>
+                    <span class="perfil-rol-badge" id="perfilRolBadge" hidden>Administrador</span>
 
                     <nav class="perfil-tabs" aria-label="Secciones de cuenta">
                         <button type="button" class="perfil-tab-btn activo" data-tab="datos">
@@ -60,121 +59,165 @@
                     </nav>
                 </aside>
 
-                <!-- Panel principal -->
                 <section class="perfil-contenido">
-                    <!-- Sección 1: Ver / Editar Perfil -->
+                    <!-- Sección 1: Consulta y edición de datos personales -->
                     <article class="perfil-panel activo" id="panel-datos">
-                        <div class="perfil-panel-header">
-                            <h2>Información personal</h2>
-                            <p>Mantén tus datos al día para tus pedidos y entregas directas desde la finca.</p>
+                        <div class="perfil-panel-header perfil-panel-header--con-accion">
+                            <div>
+                                <h2>Información personal</h2>
+                                <p>Mantén tus datos de contacto y referencia de entrega al día para tus pedidos.</p>
+                            </div>
+                            <button type="button" id="btnActivarEdicion" class="btn btn-tertiary perfil-btn">
+                                Editar datos
+                            </button>
                         </div>
 
-                        <form id="formDatosPerfil" class="perfil-form" novalidate>
+                        <p id="estadoDatosPerfil" class="perfil-estado" role="status" hidden></p>
+
+                        <!-- Vista de lectura -->
+                        <dl id="vistaDatosPerfil" class="perfil-datos-lista">
+                            <div class="perfil-dato-item">
+                                <dt>Nombre completo</dt>
+                                <dd id="verPerfilNombre">—</dd>
+                            </div>
+                            <div class="perfil-dato-item">
+                                <dt>Documento de identidad</dt>
+                                <dd id="verPerfilDocumento">—</dd>
+                            </div>
+                            <div class="perfil-dato-item">
+                                <dt>Correo electrónico</dt>
+                                <dd id="verPerfilCorreo">—</dd>
+                            </div>
+                            <div class="perfil-dato-item">
+                                <dt>Celular / WhatsApp</dt>
+                                <dd id="verPerfilTelefono">—</dd>
+                            </div>
+                            <div class="perfil-dato-item">
+                                <dt>Ciudad o municipio</dt>
+                                <dd id="verPerfilCiudad">Sin registrar</dd>
+                            </div>
+                            <div class="perfil-dato-item">
+                                <dt>Dirección de entrega</dt>
+                                <dd id="verPerfilDireccion">Sin registrar</dd>
+                            </div>
+                        </dl>
+
+                        <!-- Formulario de edición -->
+                        <form id="formDatosPerfil" class="perfil-form" novalidate hidden>
                             <div class="perfil-grid-campos">
                                 <div class="campo-grupo">
                                     <label for="perfilNombre">Nombre completo</label>
-                                    <input type="text" id="perfilNombre" name="nombre" required
-                                        placeholder="Tu nombre completo">
+                                    <input type="text" id="perfilNombre" name="nombre" maxlength="120" required
+                                        placeholder="Nombre y apellido" autocomplete="name">
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="perfilTelefono">Celular / WhatsApp</label>
+                                    <input type="tel" id="perfilTelefono" name="telefono" inputmode="tel" maxlength="19"
+                                        required placeholder="300 123 4567 o +código" autocomplete="tel">
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="perfilDocumento">Documento de identidad</label>
+                                    <input type="text" id="perfilDocumento" name="documento" readonly tabindex="-1">
                                 </div>
 
                                 <div class="campo-grupo">
                                     <label for="perfilCorreo">Correo electrónico</label>
-                                    <input type="email" id="perfilCorreo" name="correo" required readonly
-                                        placeholder="correo@ejemplo.com">
+                                    <input type="email" id="perfilCorreo" name="correo" readonly tabindex="-1">
+                                </div>
 
-                                    <small id="mensajeCorreo" class="mensaje-correo oculto">
-                                        No se puede cambiar la dirección de correo electrónico.
-                                    </small>
+                                <div class="campo-grupo">
+                                    <label for="perfilCiudad">Ciudad o municipio</label>
+                                    <input type="text" id="perfilCiudad" name="ciudad" maxlength="80"
+                                        placeholder="Ej. Sibundoy, Putumayo" autocomplete="address-level2">
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="perfilDireccion">Dirección de entrega</label>
+                                    <input type="text" id="perfilDireccion" name="direccion" maxlength="140"
+                                        placeholder="Barrio, calle, número o referencia" autocomplete="street-address">
+                                </div>
                             </div>
 
-                            <div class="campo-grupo">
-                                <label for="perfilTelefono">Teléfono / WhatsApp</label>
-                                <input type="tel" id="perfilTelefono" name="telefono" required
-                                    placeholder="Ej. 300 123 4567">
+                            <p class="perfil-nota-bloqueo">
+                                El documento y el correo no se pueden modificar. La ciudad y dirección se usan como
+                                referencia para coordinar la entrega de tu canasta.
+                            </p>
+
+                            <div class="perfil-acciones">
+                                <button type="button" id="btnCancelarEdicion" class="btn btn-tertiary perfil-btn">
+                                    Cancelar
+                                </button>
+                                <button type="submit" id="btnGuardarPerfil" class="btn btn-primary perfil-btn">
+                                    Guardar cambios
+                                </button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <!-- Sección 2: Cambiar Contraseña -->
+                    <article class="perfil-panel" id="panel-seguridad">
+                        <div class="perfil-panel-header">
+                            <h2>Cambiar contraseña</h2>
+                            <p>Usa una contraseña segura de al menos 8 caracteres que no utilices en otros sitios.</p>
+                        </div>
+
+                        <p id="estadoContrasenaPerfil" class="perfil-estado" role="status" hidden></p>
+
+                        <form id="formCambiarContrasena" class="perfil-form" novalidate>
+                            <div class="perfil-grid-campos una-columna">
+                                <div class="campo-grupo">
+                                    <label for="contrasenaActual">Contraseña actual</label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="contrasenaActual" name="contrasenaActual" required
+                                            placeholder="Ingresa tu contraseña actual" autocomplete="current-password">
+                                        <button type="button" class="toggle-pass-btn" data-target="contrasenaActual"
+                                            aria-label="Mostrar u ocultar contraseña">
+                                            <i class="bx bx-show"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="contrasenaNueva">Nueva contraseña</label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="contrasenaNueva" name="contrasenaNueva" required
+                                            minlength="8" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                                        <button type="button" class="toggle-pass-btn" data-target="contrasenaNueva"
+                                            aria-label="Mostrar u ocultar contraseña">
+                                            <i class="bx bx-show"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="campo-grupo">
+                                    <label for="contrasenaConfirmar">Confirmar nueva contraseña</label>
+                                    <div class="input-password-wrapper">
+                                        <input type="password" id="contrasenaConfirmar" name="contrasenaConfirmar"
+                                            required minlength="8" placeholder="Repite la nueva contraseña"
+                                            autocomplete="new-password">
+                                        <button type="button" class="toggle-pass-btn" data-target="contrasenaConfirmar"
+                                            aria-label="Mostrar u ocultar contraseña">
+                                            <i class="bx bx-show"></i>
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="campo-grupo">
-                                <label for="perfilCiudad">Ciudad o municipio</label>
-                                <input type="text" id="perfilCiudad" name="ciudad" placeholder="Ej. Sibundoy, Putumayo">
+                            <div class="perfil-acciones">
+                                <button type="submit" id="btnActualizarContrasena" class="btn btn-primary perfil-btn">
+                                    Actualizar contraseña
+                                </button>
                             </div>
-
-                            <div class="campo-grupo campo-completo">
-                                <label for="perfilDireccion">Dirección de entrega</label>
-                                <input type="text" id="perfilDireccion" name="direccion"
-                                    placeholder="Barrio, calle, número o referencia">
-                            </div>
+                        </form>
+                    </article>
+                </section>
             </div>
-
-            <div class="perfil-acciones">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bx bx-save" aria-hidden="true"></i>
-                    <span>Guardar cambios</span>
-                </button>
-            </div>
-            </form>
-            </article>
-
-            <!-- Sección 2: Cambiar Contraseña -->
-            <article class="perfil-panel" id="panel-seguridad">
-                <div class="perfil-panel-header">
-                    <h2>Cambiar contraseña</h2>
-                    <p>Usa una contraseña segura de al menos 8 caracteres que no utilices en otros sitios.</p>
-                </div>
-
-                <form id="formCambiarContrasena" class="perfil-form" novalidate>
-                    <div class="perfil-grid-campos una-columna">
-                        <div class="campo-grupo">
-                            <label for="contrasenaActual">Contraseña actual</label>
-                            <div class="input-password-wrapper">
-                                <input type="password" id="contrasenaActual" name="contrasenaActual" required
-                                    placeholder="Ingresa tu contraseña actual">
-                                <button type="button" class="toggle-pass-btn" data-target="contrasenaActual"
-                                    aria-label="Mostrar u ocultar contraseña">
-                                    <i class="bx bx-show"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="campo-grupo">
-                            <label for="contrasenaNueva">Nueva contraseña</label>
-                            <div class="input-password-wrapper">
-                                <input type="password" id="contrasenaNueva" name="contrasenaNueva" required
-                                    minlength="8" placeholder="Mínimo 8 caracteres">
-                                <button type="button" class="toggle-pass-btn" data-target="contrasenaNueva"
-                                    aria-label="Mostrar u ocultar contraseña">
-                                    <i class="bx bx-show"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="campo-grupo">
-                            <label for="contrasenaConfirmar">Confirmar nueva contraseña</label>
-                            <div class="input-password-wrapper">
-                                <input type="password" id="contrasenaConfirmar" name="contrasenaConfirmar" required
-                                    minlength="8" placeholder="Repite la nueva contraseña">
-                                <button type="button" class="toggle-pass-btn" data-target="contrasenaConfirmar"
-                                    aria-label="Mostrar u ocultar contraseña">
-                                    <i class="bx bx-show"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="perfil-acciones">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bx bx-lock-alt" aria-hidden="true"></i>
-                            <span>Actualizar contraseña</span>
-                        </button>
-                    </div>
-                </form>
-            </article>
-            </section>
-        </div>
         </div>
     </main>
 
     <footer id="footer-container"></footer>
-    <div id="notificaciones-container"></div>
 </body>
 
 </html>
