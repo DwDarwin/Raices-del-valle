@@ -252,6 +252,140 @@ export function inicializarCarrito() {
     }
   }
 
+  let temporizadorToast = null;
+  let temporizadorOcultarToast = null;
+
+  function obtenerToastCarrito() {
+    let capa = document.getElementById("carritoToastCapa");
+    if (capa) return capa.querySelector("#carritoToast");
+
+    capa = crearElemento("div", "carrito-toast-capa");
+    capa.id = "carritoToastCapa";
+
+    const toast = crearElemento("div", "carrito-toast");
+    toast.id = "carritoToast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.hidden = true;
+
+    const encabezado = crearElemento("div", "carrito-toast-encabezado");
+    const icono = crearElemento("i", "bx bx-check carrito-toast-icono");
+    icono.setAttribute("aria-hidden", "true");
+    encabezado.append(icono, document.createTextNode("Agregado al carrito"));
+
+    const cuerpo = crearElemento("div", "carrito-toast-cuerpo");
+
+    const imagen = crearElemento("img", "carrito-toast-imagen");
+    imagen.alt = "";
+
+    const contenido = crearElemento("div", "carrito-toast-contenido");
+    const nombre = crearElemento("strong", "carrito-toast-nombre");
+
+    const detalles = crearElemento("dl", "carrito-toast-lista");
+
+    const filaUnidad = crearElemento("div", "carrito-toast-fila");
+    filaUnidad.append(
+      crearElemento("dt", "", "Presentación:"),
+      crearElemento("dd", "carrito-toast-unidad"),
+    );
+
+    const filaCantidad = crearElemento("div", "carrito-toast-fila");
+    filaCantidad.append(
+      crearElemento("dt", "", "Cantidad:"),
+      crearElemento("dd", "carrito-toast-cantidad"),
+    );
+
+    const filaTotal = crearElemento("div", "carrito-toast-fila");
+    filaTotal.append(
+      crearElemento("dt", "", "Total:"),
+      crearElemento("dd", "carrito-toast-total"),
+    );
+
+    detalles.append(filaUnidad, filaCantidad, filaTotal);
+    contenido.append(nombre, detalles);
+    cuerpo.append(imagen, contenido);
+
+    toast.append(encabezado, cuerpo);
+    capa.append(toast);
+    document.body.append(capa);
+    return toast;
+  }
+
+  function ocultarToastCarrito() {
+    const toast = document.getElementById("carritoToast");
+    if (!toast) return;
+    toast.classList.remove("visible");
+
+    if (temporizadorOcultarToast) {
+      clearTimeout(temporizadorOcultarToast);
+    }
+
+    temporizadorOcultarToast = setTimeout(() => {
+      if (!toast.classList.contains("visible")) {
+        toast.hidden = true;
+      }
+    }, 650);
+  }
+
+  function mostrarToastCarrito(producto, cantidad = 1) {
+    const toast = obtenerToastCarrito();
+    const imagen = toast.querySelector(".carrito-toast-imagen");
+    const nombre = toast.querySelector(".carrito-toast-nombre");
+    const unidadEl = toast.querySelector(".carrito-toast-unidad");
+    const cantidadEl = toast.querySelector(".carrito-toast-cantidad");
+    const totalEl = toast.querySelector(".carrito-toast-total");
+
+    const nombreProducto = producto?.nombre ?? producto?.name ?? "Producto";
+    const unidad = producto?.unidadVenta ?? producto?.unit ?? "Unidad";
+    const precio = Number(producto?.precio ?? producto?.price) || 0;
+    const rutaImagen = producto?.imagen ?? producto?.image ?? "";
+
+    if (imagen) {
+      if (rutaImagen) {
+        imagen.src = obtenerRutaImagenDesdeRaiz(rutaImagen);
+        imagen.alt = nombreProducto;
+        imagen.hidden = false;
+        imagen.onerror = () => {
+          imagen.hidden = true;
+        };
+      } else {
+        imagen.hidden = true;
+      }
+    }
+
+    if (nombre) {
+      nombre.textContent = nombreProducto;
+    }
+
+    if (unidadEl) {
+      unidadEl.textContent = unidad;
+    }
+
+    if (cantidadEl) {
+      cantidadEl.textContent = String(cantidad);
+    }
+
+    if (totalEl) {
+      totalEl.textContent = formatearMoneda(precio * cantidad);
+    }
+
+    if (temporizadorToast) {
+      clearTimeout(temporizadorToast);
+    }
+    if (temporizadorOcultarToast) {
+      clearTimeout(temporizadorOcultarToast);
+    }
+
+    toast.hidden = false;
+    requestAnimationFrame(() => {
+      toast.classList.add("visible");
+    });
+
+    temporizadorToast = setTimeout(() => {
+      ocultarToastCarrito();
+    }, 2400);
+  }
+
   function agregarProductoDesdeCatalogo(productoId, cantidad = 1) {
     const productos = obtenerProductosCatalogo();
 
@@ -271,6 +405,7 @@ export function inicializarCarrito() {
     agregarProducto(carrito, productoOriginal, cantidad);
 
     actualizarCarrito();
+    mostrarToastCarrito(productoOriginal, cantidad);
   }
 
   botonCarrito.addEventListener("click", () => {
