@@ -136,8 +136,53 @@
 }
 
 @media screen and (max-width: 850px) {
+    .registro-header {
+        margin-bottom: 20px;
+    }
+
     .form-row-two {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+
+    .input-group {
+        margin-bottom: 14px;
+    }
+
+    .field-error {
+        display: none;
+        height: auto;
+        line-height: 1.35;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        margin-top: 2px;
+        margin-bottom: 0;
+    }
+
+    .field-error.visible {
+        display: block;
+    }
+
+    .terms-block {
+        margin: 8px 0 18px;
+    }
+
+    .terms-group {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .terms-group input[type="checkbox"] {
+        margin-top: 2px;
+    }
+
+    .terms-group label {
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    .registro-panel .register-prompt {
+        margin-top: 18px;
     }
 }

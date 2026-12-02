@@ -19,13 +19,12 @@
     <link rel="stylesheet" href="../css/base/styles.css">
     <link rel="stylesheet" href="../css/pages/login.css">
     <link rel="stylesheet" href="../css/pages/registro.css">
-    <link rel="stylesheet" href="../css/components/notificaciones.css">
 </head>
 
 <body>
     <main class="contenedorlogin">
         <section class="banner-izq">
-            <div class="brand">
+            <a href="#" data-ruta="" class="brand" aria-label="Raíces del Valle, ir al inicio">
                 <div class="brand-mark light">
                     <i class='bx bx-leaf bx-sm'></i>
                 </div>
@@ -33,7 +32,7 @@
                     Raíces
                     <small>del Valle</small>
                 </div>
-            </div>
+            </a>
             <div class="banner-imagen">
                 <blockquote>
                     "Cuando conoces el origen cada alimento sabe mejor."
@@ -70,18 +69,18 @@
                             <div class="input-group">
                                 <label for="documento">Documento de identidad</label>
                                 <div class="input-wrapper">
-                                    <input id="documento" name="documento" type="text" inputmode="numeric" pattern="[0-9]*"
-                                        placeholder="8 a 15 dígitos" minlength="8" maxlength="15"
+                                    <input id="documento" name="documento" type="text"
+                                        placeholder="C.C., C.E. o pasaporte" minlength="6" maxlength="15"
                                         autocomplete="off" required>
                                 </div>
                                 <span id="errorDocumento" class="field-error" role="alert"></span>
                             </div>
 
                             <div class="input-group">
-                                <label for="telefono">Teléfono / Celular</label>
+                                <label for="telefono">Celular / WhatsApp</label>
                                 <div class="input-wrapper">
-                                    <input id="telefono" name="telefono" type="tel" inputmode="numeric" pattern="[0-9]*"
-                                        placeholder="10 dígitos" maxlength="10" autocomplete="tel" required>
+                                    <input id="telefono" name="telefono" type="tel" inputmode="tel"
+                                        placeholder="300 123 4567 o +código" maxlength="19" autocomplete="tel" required>
                                 </div>
                                 <span id="errorTelefono" class="field-error" role="alert"></span>
                             </div>
@@ -147,7 +146,6 @@
 
     </main>
 
-    <div id="notificaciones-container"></div>
     <script type="module" src="../js/pages/registro.js"></script>
 
 </body>

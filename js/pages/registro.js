@@ -1,39 +1,23 @@
 import { apiRequest, API_ENDPOINTS } from "../services/api.js";
-import { mostrarNotificacion } from "../services/notificaciones.js";
 import {
   configurarRutasNavegacion,
   obtenerRutaProyecto,
 } from "../utils/rutas.js";
 import {
   correoValido,
+  limpiarDocumento,
+  limpiarTelefono,
   nombreSinNumeros,
-  soloDigitos,
+  normalizarTelefonoParaEnvio,
+  validarDocumentoIdentidad,
+  validarTelefonoContacto,
 } from "../utils/validaciones.js";
 
 const REGLAS_REGISTRO = {
-  minDocumento: 8,
-  maxDocumento: 15,
-  longitudTelefono: 10,
   minContrasena: 8,
 };
 
-/* ---------- 1. Carga de fragmento de notificaciones ---------- */
-
-async function cargarNotificaciones() {
-  const contenedor = document.getElementById("notificaciones-container");
-  if (!contenedor) return;
-
-  const url = new URL("../../pages/notificaciones.html", import.meta.url);
-  const respuesta = await fetch(url);
-
-  if (!respuesta.ok) {
-    throw new Error("No se pudo cargar el modal de notificaciones.");
-  }
-
-  contenedor.innerHTML = await respuesta.text();
-}
-
-/* ---------- 2. Validadores puros (sin acceso al DOM) ---------- */
+/* ---------- 1. Validadores puros (sin acceso al DOM) ---------- */
 
 function validarNombre(valor) {
   if (!valor) return "Ingresa tu nombre completo.";
@@ -43,23 +27,11 @@ function validarNombre(valor) {
 }
 
 function validarDocumento(valor) {
-  if (!valor) return "Campo obligatorio.";
-  if (!/^\d+$/.test(valor)) return "Solo dígitos numéricos.";
-  if (
-    valor.length < REGLAS_REGISTRO.minDocumento ||
-    valor.length > REGLAS_REGISTRO.maxDocumento
-  ) {
-    return `${REGLAS_REGISTRO.minDocumento} a ${REGLAS_REGISTRO.maxDocumento} dígitos.`;
-  }
-  return "";
+  return validarDocumentoIdentidad(valor);
 }
 
 function validarTelefono(valor) {
-  if (!valor) return "Campo obligatorio.";
-  if (!/^\d{10}$/.test(valor)) {
-    return `Exactamente ${REGLAS_REGISTRO.longitudTelefono} dígitos.`;
-  }
-  return "";
+  return validarTelefonoContacto(valor);
 }
 
 function validarCorreo(valor) {
@@ -151,7 +123,7 @@ function limpiarTodosLosErrores(dom) {
 function leerValoresFormulario(inputs) {
   return {
     nombre: inputs.nombre.value.trim().replace(/\s+/g, " "),
-    documento: inputs.documento.value.trim(),
+    documento: limpiarDocumento(inputs.documento.value),
     telefono: inputs.telefono.value.trim(),
     correo: inputs.email.value.trim().toLowerCase(),
     contrasena: inputs.password.value.trim(),
@@ -176,37 +148,19 @@ function vincularRestriccionesEnVivo(dom) {
   });
 
   inputs.documento?.addEventListener("input", () => {
-    const limpio = soloDigitos(
-      inputs.documento.value,
-      REGLAS_REGISTRO.maxDocumento,
-    );
+    const limpio = limpiarDocumento(inputs.documento.value);
     if (limpio !== inputs.documento.value) {
       inputs.documento.value = limpio;
-      mostrarErrorCampo(
-        dom,
-        "documento",
-        `Solo números (máx. ${REGLAS_REGISTRO.maxDocumento}).`,
-      );
-    } else {
-      mostrarErrorCampo(dom, "documento", "");
     }
+    mostrarErrorCampo(dom, "documento", "");
   });
 
   inputs.telefono?.addEventListener("input", () => {
-    const limpio = soloDigitos(
-      inputs.telefono.value,
-      REGLAS_REGISTRO.longitudTelefono,
-    );
+    const limpio = limpiarTelefono(inputs.telefono.value);
     if (limpio !== inputs.telefono.value) {
       inputs.telefono.value = limpio;
-      mostrarErrorCampo(
-        dom,
-        "telefono",
-        `Solo números (máx. ${REGLAS_REGISTRO.longitudTelefono}).`,
-      );
-    } else {
-      mostrarErrorCampo(dom, "telefono", "");
     }
+    mostrarErrorCampo(dom, "telefono", "");
   });
 
   ["email", "password", "confirmPassword"].forEach((clave) => {
@@ -229,6 +183,29 @@ function vincularToggleContrasena(dom) {
   });
 }
 
+function establecerEstadoBoton(dom, texto, deshabilitado) {
+  if (dom.btnEnviar) dom.btnEnviar.disabled = deshabilitado;
+  const spanTexto = dom.btnEnviar?.querySelector(".btn-text");
+  if (spanTexto) spanTexto.textContent = texto;
+}
+
+function mostrarErrorServidorEnLinea(dom, mensaje) {
+  const texto = String(mensaje || "No se pudo completar el registro.");
+  const enMinuscula = texto.toLowerCase();
+
+  if (enMinuscula.includes("correo") || enMinuscula.includes("email")) {
+    mostrarErrorCampo(dom, "email", texto);
+    return;
+  }
+
+  if (enMinuscula.includes("documento")) {
+    mostrarErrorCampo(dom, "documento", texto);
+    return;
+  }
+
+  mostrarErrorCampo(dom, "terminos", texto);
+}
+
 async function manejarEnvioRegistro(dom, evento) {
   evento.preventDefault();
   limpiarTodosLosErrores(dom);
@@ -246,7 +223,7 @@ async function manejarEnvioRegistro(dom, evento) {
 
   if (hayErrores) return;
 
-  if (dom.btnEnviar) dom.btnEnviar.disabled = true;
+  establecerEstadoBoton(dom, "Creando cuenta...", true);
 
   try {
     await apiRequest(API_ENDPOINTS.registro, {
@@ -254,39 +231,29 @@ async function manejarEnvioRegistro(dom, evento) {
       body: JSON.stringify({
         nombre: valores.nombre,
         documento: valores.documento,
-        telefono: valores.telefono,
+        telefono: normalizarTelefonoParaEnvio(valores.telefono),
         correo: valores.correo,
         contrasena: valores.contrasena,
       }),
     });
 
-    await mostrarNotificacion({
-      tipo: "exito",
-      titulo: "¡Registro exitoso!",
-      mensaje:
-        "Tu cuenta ha sido creada correctamente. Ahora puedes iniciar sesión.",
-    });
-
     dom.form.reset();
     limpiarTodosLosErrores(dom);
+    establecerEstadoBoton(dom, "Cuenta creada · Redirigiendo...", true);
 
-    window.location.href = new URL(
-      "pages/login.html",
-      obtenerRutaProyecto(),
-    ).href;
+    const urlLogin = new URL("pages/login.html", obtenerRutaProyecto());
+    urlLogin.searchParams.set("registrado", "1");
+
+    window.setTimeout(() => {
+      window.location.href = urlLogin.href;
+    }, 650);
   } catch (error) {
-    await mostrarNotificacion({
-      tipo: "error",
-      titulo: "No se pudo completar el registro",
-      mensaje: error.message,
-    });
-  } finally {
-    if (dom.btnEnviar) dom.btnEnviar.disabled = false;
+    establecerEstadoBoton(dom, "Crear mi cuenta", false);
+    mostrarErrorServidorEnLinea(dom, error.message);
   }
 }
 
-async function inicializarRegistro() {
-  await cargarNotificaciones();
+function inicializarRegistro() {
   configurarRutasNavegacion(document);
 
   const dom = obtenerReferenciasDOM();
