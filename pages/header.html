@@ -25,9 +25,15 @@
         <li><a href="#" data-ruta="pages/contacto.html">Contacto</a></li>
 
         <li class="menu-mobile">
+            <a href="#" data-ruta="pages/favoritos.html" class="mobile-fav-link">
+                <span>Mis favoritos</span>
+            </a>
+        </li>
+
+        <li class="menu-mobile">
             <a href="#" data-ruta="pages/login.html" class="profile-btn" aria-label="Ir a iniciar sesión">
-                <i class='bx bxs-user'></i>
-                <span>Mi cuenta</span>
+                <i class='bx bxs-user' aria-hidden="true"></i>
+                <span>Iniciar sesión</span>
             </a>
         </li>
     </ul>
@@ -42,8 +48,13 @@
             <input type="text" id="busquedaProducto" placeholder="Buscar producto..." aria-label="Buscar productos">
         </div>
 
-        <a href="#" data-ruta="pages/login.html" class="profile-btn" aria-label="Ir a iniciar sesion">
+        <a href="#" data-ruta="pages/login.html" class="profile-btn" aria-label="Iniciar sesión">
             <i class='bx bxs-user bx-sm'></i>
+        </a>
+
+        <a href="#" data-ruta="pages/favoritos.html" class="fav-btn" id="botonFavoritos" aria-label="Ver mis favoritos">
+            <i class='bx bx-heart bx-sm' aria-hidden="true"></i>
+            <span class="fav-badge" id="contadorFavoritos" hidden>0</span>
         </a>
 
         <div class="carrito-contenedor">
