@@ -74,6 +74,10 @@
   transition: all 0.2s ease;
 }
 
+.card-wishlist.is-favorito {
+  color: #b91c1c;
+}
+
 .card-meta {
   display: flex;
   justify-content: space-between;
@@ -139,10 +143,64 @@
   display: inline-block;
 }
 
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-top: 2px;
+}
+
 .card-unit {
   font-size: 13px;
-  color: #888;
-  margin-top: 2px;
+  color: #6f7570;
+  line-height: 1.35;
+}
+
+.card-stock {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #9a9f9b;
+  line-height: 1.35;
+}
+
+/* Estado apagado cuando se agota el stock disponible */
+.product-card--agotado {
+  opacity: 0.56;
+  transition: opacity 0.25s ease;
+}
+
+.product-card--agotado .card-img {
+  filter: grayscale(48%);
+  transition: filter 0.25s ease;
+}
+
+.product-card--agotado .card-tag {
+  background-color: var(--color-brand-primary);
+  color: var(--color-white);
+}
+
+.product-card--agotado .card-stock {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.card-add-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.card-add-btn:disabled:hover {
+  transform: none;
+}
+
+.card-add-btn:disabled:hover .bx-plus-circle {
+  display: inline-block;
+}
+
+.card-add-btn:disabled:hover .bxs-plus-circle {
+  display: none;
 }
 
 @media (max-width: 1360px) {
@@ -209,5 +267,9 @@
 
   .card-unit {
     font-size: 11px;
+  }
+
+  .card-stock {
+    font-size: 10.5px;
   }
 }
