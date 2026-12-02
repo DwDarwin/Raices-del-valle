@@ -67,7 +67,7 @@
                 </div>
 
                 <div class="resumen-fila">
-                    <span>Envío</span>
+                    <span>Envío estándar</span>
                     <strong id="envioCanasta">$ 14 000</strong>
                 </div>
 
@@ -150,14 +150,18 @@
 
     <dialog id="modalSesionRequerida" class="modal-facturacion modal-sesion" aria-labelledby="tituloModalSesion">
         <div class="modal-facturacion-contenido">
+            <button id="cerrarModalSesionX" class="modal-sesion-cerrar-x" type="button" aria-label="Cerrar aviso">
+                <i class="bx bx-x" aria-hidden="true"></i>
+            </button>
+
             <span class="modal-icono modal-icono-sesion">
-                <i class="bx bx-user-check" aria-hidden="true"></i>
+                <i class="bx bx-shopping-bag" aria-hidden="true"></i>
             </span>
-            <span class="orden-etiqueta">PASO PREVIO</span>
-            <h2 id="tituloModalSesion">Inicia sesión para comprar</h2>
+            <span class="orden-etiqueta">CASI LISTO</span>
+            <h2 id="tituloModalSesion">Inicia sesión para completar tu pedido</h2>
             <p class="modal-descripcion">
-                Tus productos seguirán guardados en tu canasta. Inicia sesión con tu cuenta para confirmar tu pedido y
-                coordinar la entrega.
+                No te preocupes, tus productos quedan guardados en tu canasta. Ingresa o crea tu cuenta en segundos para
+                confirmar tu compra y coordinar la entrega.
             </p>
 
             <div class="modal-sesion-acciones">
@@ -166,7 +170,7 @@
                     <i class="bx bx-right-arrow-alt" aria-hidden="true"></i>
                 </button>
                 <a class="modal-sesion-registro" href="#" data-ruta="pages/registro.html">
-                    ¿No tienes cuenta? Regístrate aquí
+                    Crear cuenta gratis
                 </a>
                 <button id="cerrarModalSesion" class="modal-sesion-cancelar" type="button">
                     Seguir revisando mi canasta

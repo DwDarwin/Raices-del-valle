@@ -188,8 +188,21 @@ body {
   cursor: pointer;
 }
 
-.canasta-cantidad button:hover {
+.canasta-item-stock-alerta {
+  display: block;
+  margin-top: 6px;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.canasta-cantidad button:hover:not(:disabled) {
   background: rgba(16, 46, 34, 0.06);
+}
+
+.canasta-cantidad button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .canasta-cantidad span {
@@ -589,6 +602,150 @@ body {
   margin-top: 1px;
   color: var(--color-brand-earth);
   font-size: 18px;
+}
+
+/* Modal amigable de inicio de sesión previo a comprar */
+.modal-sesion {
+  width: min(92vw, 480px);
+  border: 1px solid rgba(16, 46, 34, 0.12);
+  border-radius: 2px;
+}
+
+.modal-sesion[open] {
+  animation: modalSesionEntrada 0.2s ease-out;
+}
+
+@keyframes modalSesionEntrada {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.modal-sesion::backdrop {
+  background: rgba(16, 46, 34, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.modal-sesion .modal-facturacion-contenido {
+  position: relative;
+  padding: 42px 38px 34px;
+}
+
+.modal-sesion-cerrar-x {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--canasta-texto-secundario);
+  font-size: 22px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.modal-sesion-cerrar-x:hover {
+  background: rgba(16, 46, 34, 0.08);
+  color: var(--color-brand-primary);
+}
+
+.modal-icono-sesion {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 20px;
+  background: rgba(230, 167, 61, 0.2);
+  color: var(--color-brand-primary);
+  font-size: 26px;
+}
+
+.modal-sesion .orden-etiqueta {
+  margin-bottom: 10px;
+}
+
+.modal-sesion h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.modal-sesion .modal-descripcion {
+  max-width: 370px;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+
+.modal-sesion-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.modal-sesion-acciones .canasta-boton {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0;
+}
+
+.modal-sesion-registro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 1px solid rgba(16, 46, 34, 0.26);
+  background: transparent;
+  color: var(--color-brand-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-sesion-registro:hover {
+  background: rgba(16, 46, 34, 0.06);
+  border-color: var(--color-brand-primary);
+}
+
+.modal-sesion-cancelar {
+  margin-top: 4px;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--canasta-texto-secundario);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.modal-sesion-cancelar:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 480px) {
+  .modal-sesion .modal-facturacion-contenido {
+    padding: 36px 24px 28px;
+  }
+
+  .modal-sesion h2 {
+    font-size: 19px;
+  }
 }
 
 @media (max-width: 1050px) {
